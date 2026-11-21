@@ -11,11 +11,13 @@ import { ButtonsMiniMapsCreator } from './hud/buttons/ButtonsMiniMapsCreator'
 import { NewsDataProvider } from './menus/news/NewsDataProvider'
 import { NewsData } from './menus/news/NewsData'
 import { Config } from './Config'
+import { Editor } from './editor/Editor'
 import { CANVAS_SIZE } from './constants/canvas'
 let _p5: p5
 let game: Game
 let menuMain: MenuMain
 let menuSurvival: MenuSurvival
+let editor: Editor
 let stateManager: StateManager
 let levelsDataProvider: LevelsDataProvider
 let buttonsMiniMapsCreator: ButtonsMiniMapsCreator
@@ -72,6 +74,7 @@ _p5 = new p5((p: p5) => {
       game,
       levelsDataProvider,
     )
+    editor = Editor.getInstance(stateManager)
   }
 
   p.draw = function () {
@@ -89,6 +92,9 @@ _p5 = new p5((p: p5) => {
       case StateManager.STATE_MENU_SURVIVAL:
         menuSurvival.draw()
         break
+      case StateManager.STATE_EDITOR:
+        editor.draw()
+        break
       default:
         break
     }
@@ -102,8 +108,30 @@ _p5 = new p5((p: p5) => {
       case StateManager.STATE_PLAY_SURVIVAL_PAUSE:
         game.keyPressed(p.keyCode)
         break
+      case StateManager.STATE_EDITOR:
+        editor.keyPressed(p.keyCode)
+        break
       default:
         break
+    }
+  }
+
+  // the editor paints while the mouse is pressed and dragged
+  p.mousePressed = function () {
+    if (stateManager.state === StateManager.STATE_EDITOR) {
+      editor.mousePressed()
+    }
+  }
+
+  p.mouseDragged = function () {
+    if (stateManager.state === StateManager.STATE_EDITOR) {
+      editor.mouseDragged()
+    }
+  }
+
+  p.mouseReleased = function () {
+    if (stateManager.state === StateManager.STATE_EDITOR) {
+      editor.mouseReleased()
     }
   }
 
@@ -120,6 +148,9 @@ _p5 = new p5((p: p5) => {
         break
       case StateManager.STATE_MENU_SURVIVAL:
         menuSurvival.mouseClicked()
+        break
+      case StateManager.STATE_EDITOR:
+        editor.mouseClicked()
         break
       default:
         break

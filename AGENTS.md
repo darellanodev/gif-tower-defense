@@ -151,7 +151,14 @@ The plan to port the legacy game (processing.js, 2012) lives in [`ROADMAP.md`](.
 - All the tile symbols of the legacy game are supported (`Config.availableTiles`: `0 1 2 x y s c 5 6 7 p q`). The teleports are drawn with circles until `teleportin.png` / `teleportout.png` exist.
 - 32 imported levels never reach the end tile, exactly as in the legacy game (no route, or intentional loops). They are listed in `test/levels/AllLevelsPaths.test.ts`; do not import a new level that does not reach the end unless it is a known case.
 - `Config.gameMode` is committed as `MODE.TESTING`.
-- No sound, no editor (the *Editor* and *Today's* menu buttons are disabled).
+- No sound. The editor (`src/editor/`) can paint, validate and export, but it cannot test-play, save or import levels yet. The *Today's* menu button is disabled.
+
+## Level editor (`src/editor/`)
+
+- `STATE_EDITOR`; `Editor` (p5: mouse, keyboard and drawing) is the only part that is not unit tested. Everything else is pure: `EditorMap` (the rules), `EditorValidation` (`validateMap`, with the real `Path` through `createPathFromMap`), `LevelCode` (`formatLevelAsCode`, an entry for `AllLevels.ts`), `EditorLayout` (geometry), `EditorKeys`, `EdgeDirections`.
+- The map is drawn with `createTilesManagerFromMap`, the same tiles as the game and the mini-maps.
+- The action buttons act on `mouseClicked` (the last event of a click) to avoid click-through between states.
+- A new tile type needs: its symbol in `EDITOR_TOOLS`/`EditorMap`, and nothing else for validation if `createPathFromMap` and the creators know it.
 
 ## Maintenance
 

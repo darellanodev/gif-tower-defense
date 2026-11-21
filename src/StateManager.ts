@@ -4,6 +4,7 @@ export class StateManager {
   static STATE_PLAY_SURVIVAL = 2
   static STATE_PLAY_SURVIVAL_PAUSE = 3
   static STATE_PLAY_SURVIVAL_GAME_OVER = 4
+  static STATE_EDITOR = 5
 
   static #instance: StateManager | null = null
   #state: number
@@ -38,6 +39,10 @@ export class StateManager {
     this.#state = StateManager.STATE_MENU_MAIN
   }
 
+  setEditor() {
+    this.#state = StateManager.STATE_EDITOR
+  }
+
   setPause() {
     this.#state = StateManager.STATE_PLAY_SURVIVAL_PAUSE
   }
@@ -48,6 +53,10 @@ export class StateManager {
 
   isPlaying() {
     return this.#state === StateManager.STATE_PLAY_SURVIVAL
+  }
+
+  isEditor() {
+    return this.#state === StateManager.STATE_EDITOR
   }
 
   isGameOver() {

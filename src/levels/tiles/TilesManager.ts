@@ -25,7 +25,7 @@ export class TilesManager {
     return this.#tilesOrange
   }
   get getAllBlackTiles() {
-    return this.#tilesOrange
+    return this.#tilesBlack
   }
   get getAllPathTiles() {
     return this.#tilesPath
@@ -108,12 +108,9 @@ export class TilesManager {
   }
 
   drawAll(scale = 1, startOffsetX = 0, startOffsetY = 0) {
-    if (this.#tileStart === null || this.#tileEnd === null) {
-      throw new Error('Error: tileStart or tileEnd is null')
-    }
-
-    this.#tileStart.draw(scale, startOffsetX, startOffsetY)
-    this.#tileEnd.draw(scale, startOffsetX, startOffsetY)
+    // a map that is being edited can have no start or no end
+    this.#tileStart?.draw(scale, startOffsetX, startOffsetY)
+    this.#tileEnd?.draw(scale, startOffsetX, startOffsetY)
     this.#tilesIce.forEach((tileIce) => {
       tileIce.drawTile(scale, startOffsetX, startOffsetY)
     })

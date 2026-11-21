@@ -71,7 +71,7 @@ export class MenuMain {
       { w: 132, h: 31 },
       Images.buttonTodaysImages,
     )
-    this.#btnEditor = new ButtonDisabled(
+    this.#btnEditor = new Button(
       { x: 455, y: 206 },
       { w: 129, h: 31 },
       Images.buttonEditorImages,
@@ -128,6 +128,12 @@ export class MenuMain {
     }
   }
 
+  #handleEditorButton() {
+    if (this.#btnEditor.isMouseOver(this.#getMousePosition())) {
+      this.#stateManager.setEditor()
+    }
+  }
+
   #getMousePosition() {
     return { x: P5.p5.mouseX, y: P5.p5.mouseY }
   }
@@ -154,6 +160,7 @@ export class MenuMain {
 
   mouseClicked() {
     this.#handleSurvivalButton()
+    this.#handleEditorButton()
     this.#handleMiniMapEditorButton()
     this.#handleMiniMapsLastLevelsPlayedButtons()
   }

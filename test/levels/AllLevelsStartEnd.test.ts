@@ -1,5 +1,8 @@
 import { describe, expect } from 'vitest'
-import { DIRECTION } from '../../src/constants/direction'
+import {
+  getInwardDirections,
+  getOutwardDirections,
+} from '../../src/editor/EdgeDirections'
 import { AllLevels } from '../../src/levels/levelsData/AllLevels'
 import { MapDataType } from '../../src/types/mapDataType'
 
@@ -14,26 +17,6 @@ const findSymbol = (rowsMap: string[], symbol: string): Cell => {
   return { column: rowsMap[row].indexOf(symbol), row }
 }
 
-// directions that go from the edge of the map to the inside of the map
-const getInwardDirections = (cell: Cell, rowsMap: string[]) => {
-  const directions: number[] = []
-  if (cell.column === 0) directions.push(DIRECTION.RIGHT)
-  if (cell.column === 15) directions.push(DIRECTION.LEFT)
-  if (cell.row === 0) directions.push(DIRECTION.DOWN)
-  if (cell.row === rowsMap.length - 1) directions.push(DIRECTION.UP)
-  return directions
-}
-
-// directions that go from the edge of the map to the outside of the map
-const getOutwardDirections = (cell: Cell, rowsMap: string[]) => {
-  const directions: number[] = []
-  if (cell.column === 0) directions.push(DIRECTION.LEFT)
-  if (cell.column === 15) directions.push(DIRECTION.RIGHT)
-  if (cell.row === 0) directions.push(DIRECTION.UP)
-  if (cell.row === rowsMap.length - 1) directions.push(DIRECTION.DOWN)
-  return directions
-}
-
 const levelsToCheck = AllLevels.data
   .filter((level) => !KNOWN_IRREGULAR_LEVEL_IDS.includes(level.id))
   .map((level) => [level.id, level.title, level])
@@ -45,9 +28,9 @@ describe('start and end tiles of AllLevels', () => {
       const map = level as MapDataType
       const start = findSymbol(map.rowsMap, 'x')
 
-      expect(getInwardDirections(start, map.rowsMap)).toContain(
-        map.startDirection,
-      )
+      expect(
+        getInwardDirections(start.column, start.row, map.rowsMap.length),
+      ).toContain(map.startDirection)
     },
   )
 
@@ -57,7 +40,9 @@ describe('start and end tiles of AllLevels', () => {
       const map = level as MapDataType
       const end = findSymbol(map.rowsMap, 'y')
 
-      expect(getOutwardDirections(end, map.rowsMap)).toContain(map.endDirection)
+      expect(
+        getOutwardDirections(end.column, end.row, map.rowsMap.length),
+      ).toContain(map.endDirection)
     },
   )
 })

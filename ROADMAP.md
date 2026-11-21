@@ -21,6 +21,7 @@ Status legend: `[x]` done · `[ ]` pending.
 - [x] **0.6.0** — Crystals `c` (+ tower damage and missile recharge moved from `draw()` to `update()`, 10 crystal levels imported).
 - [x] **0.7.0** — Jumpers `5` `6` `7` (+ `Path.createMovement`, 10 jumper levels imported).
 - [x] **0.8.0** — Teleports `p` `q` (+ converter map validation, 10 teleport levels imported). All the tile types of the legacy game are supported now.
+- [x] **0.9.0** — Level editor, first slice: painting with every tool, live validation, export (+ `getAllBlackTiles` fix).
 
 ---
 
@@ -42,7 +43,7 @@ Status legend: `[x]` done · `[ ]` pending.
 | Jumper tiles `5` `6` `7` | **Done** (0.7.0; no jump sound) | — |
 | Teleport tiles `p` `q` | **Done** (0.8.0; drawn with circles: `teleportin.png`/`teleportout.png` are still missing) | Teleport sprites |
 | ~1500 old levels | **No longer blocked by tiles** (1495 convertible, 1240 reach the end); only 40 imported so far | Bulk import |
-| **Level editor** | Missing (button exists, disabled) | Editor (4 steps) |
+| **Level editor** | **Partial** (0.9.0: paint, validate, export). Missing: test play, save/import, "My levels" | Editor: test play, Editor: save and import |
 | Sound effects | Missing | Sound effects |
 | Heatmap (key `H`) | Missing | Heatmap |
 | Click enemy to force target, hotkeys `7` `8` `9` | Missing | Controls parity |
@@ -161,19 +162,27 @@ Each iteration in this phase follows the same recipe: new symbol in `constants/t
 
 Legacy editor (`juego_editor2_min.pde`): 16×10 grid, two tool panels (toggle with `M`), paint with click **and drag**, play-test with `T` (starts with 300 money, 7 lives, restores the map when you return), clear map with `C`, publish with `E`. Tools and keys are listed in Appendix A.
 
-#### [ ] Editor shell and basic painting (L)
-- New state `STATE_EDITOR`; enable the existing *Editor* button in `MenuMain`; grid + hover preview; tools: erase/ground `0`, path `1`, stone `2`; start/goal placement on the **border only** (corner cells toggle between the two possible directions); only one start and one end (placing a new one clears the old); tooltip text per tool (legacy strings in Appendix A); `Menu` button.
-- **Depends on:** Level lifecycle (state reset / menu navigation).
+#### [x] 0.9.0 — Editor: shell, painting, validation and export (first slice)
+- **Done:**
+  - **State and menu:** `StateManager.STATE_EDITOR`, the *Editor* button of the main menu works. The mouse is routed with `mousePressed`/`mouseDragged`/`mouseReleased` (painting while dragging, right button erases); the action buttons act on `mouseClicked`, the last event of a click, so the click that goes back to the menu is not received again by the menu.
+  - **Tools (all of them, not only the basic ones):** ground, path, stone, ice, start, goal, crystal, jumper (painting again cycles `5→6→7`), teleport in / out. Legacy keys: `0 1 9 2 5 6 3 4 7 8`, `C` clear, `E` export, `Esc` menu (`EditorKeys`, also the numeric keypad).
+  - **`EditorMap` (pure):** 10×16 grid and all the rules. Start and goal only on the **edges**, direction automatic (inward for the start, outward for the goal), a corner offers two directions and painting the same tile again toggles; only one start, goal, teleport in and teleport out (the previous one becomes ground); `toMapData()`.
+  - **Validation with the real engine:** `validateMap` reports no start, no goal, unpaired teleports and "the enemies can not reach the goal", using `createPathFromMap` (a `Path` built without images or singleton creators). A test checks that it gives exactly the same orders, speed factors, jumps and teleports as the creators-based path in all 365 levels.
+  - **Export:** `formatLevelAsCode` writes the level as an entry for `AllLevels.ts` (E key or button, copied to the clipboard; the code is also logged if the clipboard is not available). A test evaluates the code of every level of the game and gets the same level back.
+  - **WYSIWYG:** the map is drawn with the same tiles as the game (`createTilesManagerFromMap`, extracted from `MiniMap`, which now uses it too); `TilesManager.drawAll` accepts a map without start or goal.
+  - **Layout (pure):** `EditorLayout` (cell under the mouse, buttons). The toolbar is drawn with p5 primitives because the legacy panel images are not available.
+- **Tests (no mocks where possible):** `EditorMap`, `EditorValidation`, `LevelCode`, `EditorLayout`, `EditorKeys`, `EdgeDirections`, `TilesManagerFromMap` (every cell of any painted map, and of the 365 levels, is exactly one tile) and `PathFromMap`. Eight mutations (start anywhere, previous start kept, jumper not cycling, no path check, quotes not escaped, jumpers ignored, off-by-one cell, wrong key) make tests fail. `AllLevelsStartEnd` now uses `EdgeDirections` from the source instead of its own copy.
+- **Not covered by automated tests:** `Editor.ts` itself (p5 drawing and mouse reading). It was not run in a browser: check the toolbar layout, the hover tooltip and the clipboard copy.
+- **Bug found and fixed:** `TilesManager.getAllBlackTiles` returned the orange tiles. It was not used by the game.
 
-#### [ ] Validation and test play (M)
-- Validate with `Path.makeOrders` (start and end present, connected path); show the reason when invalid. `T` toggles *edit ↔ play-test* with legacy defaults (money 300, lives 7); leaving the test restores the edited map exactly.
+#### [ ] Editor: test play (M)
+- `T` toggles *edit ↔ play-test* with legacy defaults (money 300, lives 7); leaving the test restores the edited map exactly. A *Play* button instead of the key is also fine.
+- **Depends on:** Level lifecycle (the singletons `Wallet`/`Player` and the static counters are not reset by `Game.loadLevel`, and there is no way back to the menu from a level). `Game.loadLevel` takes a level id, so it also needs a way to load a `MapDataType` directly.
 
-#### [ ] Special-tile tools (S/M)
-- Second panel: ice `s`, crystal `c`, jumper (click cycles `5→6→7`), teleport in/out (one pair). Added tool-by-tool as each tile lands if the editor already exists.
-- **Depends on:** the tile iterations and the editor shell.
-
-#### [ ] Save, export, import, "My levels" (M)
-- Persist to `localStorage`; export/import as text (legacy string `rows,…@dirStart,dirEnd,ex,ey,money`) and as `MapDataType` JSON; file download/upload; list user levels in the main menu (replaces the hard-coded `lastEditorLevelsIds = [8]`).
+#### [ ] Editor: save and import (M)
+- Persist the map in `localStorage` (so it is not lost when the page is closed) and import: paste the code of a level (`formatLevelAsCode` format or the legacy `rows@dirs` string, `OldLevelConverter` already parses the latter), load any level of the game to edit it (`EditorMap.fromMapData`), file download/upload.
+- Edit the title, author, comments, money and id of the level (now fixed defaults: `my level`, `me`, `150`, id `0`).
+- "My levels" in the main menu (replaces the hard-coded `lastEditorLevelsIds = [8]`).
 - **Decision:** local-only vs. any sharing backend (see §6.3).
 
 ### Phase 4 — Parity and polish
@@ -217,7 +226,7 @@ Mobile/touch controls (right-click sell has no touch equivalent) · tower target
 2. **Balance.** Costs and sell values match the legacy game; damage, range and rewards do not (Appendix B). Keep the new values or restore the old ones?
 3. **Backend.** The legacy game loaded levels, scores and "award money" from a PHP server. Static-only with `localStorage` (proposed) or a service later?
 4. **Assets.** Missing sprites/sounds must come from your old project (Appendix C). Until then I can draw placeholders with p5 primitives, as the legacy ice tile did.
-5. **Editor look.** Recreate the legacy two-panel bar (`panel_editorv2_p1/p2`) or build a new one with the current HUD button style?
+5. **Editor look.** The 0.9.0 toolbar is drawn with p5 primitives (no legacy images). Recreate the legacy two-panel bar (`panel_editorv2_p1/p2`) or keep a drawn one? Tell me after seeing it.
 
 6. ~~Route at branches~~ — **resolved in 0.5.0**: the legacy turning rule is reproduced exactly.
 
