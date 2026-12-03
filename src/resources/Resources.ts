@@ -187,6 +187,14 @@ export class Resources {
     return P5.p5.loadImage('../img/backgrounds/ground.jpg')
   }
 
+  // the two pages of the toolbar of the level editor
+  static editorPanelImages() {
+    return [
+      P5.p5.loadImage('../img/editor/panel_editorv2_p1.png'),
+      P5.p5.loadImage('../img/editor/panel_editorv2_p2.png'),
+    ]
+  }
+
   static coreImage() {
     return P5.p5.loadImage('../img/hud/core.png')
   }

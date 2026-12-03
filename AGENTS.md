@@ -157,6 +157,7 @@ The plan to port the legacy game (processing.js, 2012) lives in [`ROADMAP.md`](.
 
 - `STATE_EDITOR`; `Editor` (p5: mouse, keyboard and drawing) is the only part that is not unit tested. Everything else is pure: `EditorMap` (the rules), `EditorValidation` (`validateMap`, with the real `Path` through `createPathFromMap`), `LevelCode` (`formatLevelAsCode`, an entry for `AllLevels.ts`), `EditorLayout` (geometry), `EditorKeys`, `EdgeDirections`.
 - The map is drawn with `createTilesManagerFromMap`, the same tiles as the game and the mini-maps.
+- The toolbar is the image of the legacy panel (`img/editor/panel_editorv2_p1.png` / `_p2.png`, two pages of tools). The clickable zones are in `EditorLayout` and were measured on the images: if the images change, check them again (a test only checks the size of the PNG files).
 - The action buttons act on `mouseClicked` (the last event of a click) to avoid click-through between states.
 - A new tile type needs: its symbol in `EDITOR_TOOLS`/`EditorMap`, and nothing else for validation if `createPathFromMap` and the creators know it.
 

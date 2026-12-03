@@ -50,6 +50,19 @@ describe('the other keys', () => {
     })
   })
 
+  test('T tests the level', () => {
+    expect(getCommandForKey(keyCodeOf('T'))).toStrictEqual({
+      type: 'action',
+      action: EDITOR_ACTION.TEST,
+    })
+  })
+
+  test('M changes the page of the toolbar', () => {
+    expect(getCommandForKey(keyCodeOf('M'))).toStrictEqual({
+      type: 'togglePage',
+    })
+  })
+
   test('Escape goes back to the menu', () => {
     expect(getCommandForKey(KEY_ESCAPE)).toStrictEqual({
       type: 'action',

@@ -15,6 +15,7 @@ export class Images {
   static magicFireballButtonImages: Image[]
   static magicIceballButtonImages: Image[]
   static backgroundImage: Image
+  static editorPanelImages: Image[]
   static enemiesImages: Image[]
   static magicFireballImage: Image
   static magicIceballImage: Image
@@ -61,6 +62,7 @@ export class Images {
     Images.tileImages = Resources.tileImages()
     Images.hudImages = Resources.hudImages()
     Images.backgroundImage = Resources.backgroundImage()
+    Images.editorPanelImages = Resources.editorPanelImages()
     Images.coreImage = Resources.coreImage()
   }
 

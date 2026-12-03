@@ -52,17 +52,17 @@ export const EDITOR_TOOLS: EditorToolInfo[] = [
   },
   {
     tool: EDITOR_TOOL.START,
-    label: 'Start',
+    label: 'Gateway',
     key: '5',
     tooltip:
-      "Start: place the enemies' start on the edges. Click again on a corner to change the direction.",
+      "Gateway: place the enemies' gateway on the edges (click a corner again to turn it).",
   },
   {
     tool: EDITOR_TOOL.END,
     label: 'Goal',
     key: '6',
     tooltip:
-      "Goal: place the enemies' goal on the edges. Click again on a corner to change the direction.",
+      "Goal: place the enemies' goal on the edges (click a corner again to turn it).",
   },
   {
     tool: EDITOR_TOOL.CRYSTAL,
@@ -101,9 +101,48 @@ export const DRAG_TOOLS: EditorTool[] = [
 ]
 
 export const EDITOR_ACTION = {
-  CLEAR: 'clear',
+  TEST: 'test',
   EXPORT: 'export',
+  CLEAR: 'clear',
   MENU: 'menu',
 } as const
 
 export type EditorAction = (typeof EDITOR_ACTION)[keyof typeof EDITOR_ACTION]
+
+export const EDITOR_ACTION_TOOLTIP: Record<EditorAction, string> = {
+  [EDITOR_ACTION.TEST]: 'Test: try the level (key T). It is not available yet.',
+  [EDITOR_ACTION.EXPORT]:
+    'Export: copy the code of the level to the clipboard (key E).',
+  [EDITOR_ACTION.CLEAR]: 'Clear: remove everything from the map (key C).',
+  [EDITOR_ACTION.MENU]: 'Menu: go back to the main menu (Esc key).',
+}
+
+// The toolbar has two pages of elements. The page is changed with the tabs or with the M key
+export const EDITOR_PAGE = { FIRST: 0, SECOND: 1 } as const
+
+export type EditorPage = (typeof EDITOR_PAGE)[keyof typeof EDITOR_PAGE]
+
+export const EDITOR_PAGE_TOOLS: Record<EditorPage, EditorTool[]> = {
+  [EDITOR_PAGE.FIRST]: [
+    EDITOR_TOOL.START,
+    EDITOR_TOOL.END,
+    EDITOR_TOOL.GROUND,
+    EDITOR_TOOL.STONE,
+    EDITOR_TOOL.PATH,
+    EDITOR_TOOL.ICE,
+  ],
+  [EDITOR_PAGE.SECOND]: [
+    EDITOR_TOOL.CRYSTAL,
+    EDITOR_TOOL.JUMPER,
+    EDITOR_TOOL.TELEPORT_IN,
+    EDITOR_TOOL.TELEPORT_OUT,
+  ],
+}
+
+export const getPageOfTool = (tool: EditorTool): EditorPage =>
+  EDITOR_PAGE_TOOLS[EDITOR_PAGE.FIRST].includes(tool)
+    ? EDITOR_PAGE.FIRST
+    : EDITOR_PAGE.SECOND
+
+export const getOtherPage = (page: EditorPage): EditorPage =>
+  page === EDITOR_PAGE.FIRST ? EDITOR_PAGE.SECOND : EDITOR_PAGE.FIRST

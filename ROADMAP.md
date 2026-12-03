@@ -22,6 +22,7 @@ Status legend: `[x]` done · `[ ]` pending.
 - [x] **0.7.0** — Jumpers `5` `6` `7` (+ `Path.createMovement`, 10 jumper levels imported).
 - [x] **0.8.0** — Teleports `p` `q` (+ converter map validation, 10 teleport levels imported). All the tile types of the legacy game are supported now.
 - [x] **0.9.0** — Level editor, first slice: painting with every tool, live validation, export (+ `getAllBlackTiles` fix).
+- [x] **0.10.0** — Editor toolbar with the legacy panel images (two pages, keys `T` and `M`).
 
 ---
 
@@ -170,10 +171,20 @@ Legacy editor (`juego_editor2_min.pde`): 16×10 grid, two tool panels (toggle wi
   - **Validation with the real engine:** `validateMap` reports no start, no goal, unpaired teleports and "the enemies can not reach the goal", using `createPathFromMap` (a `Path` built without images or singleton creators). A test checks that it gives exactly the same orders, speed factors, jumps and teleports as the creators-based path in all 365 levels.
   - **Export:** `formatLevelAsCode` writes the level as an entry for `AllLevels.ts` (E key or button, copied to the clipboard; the code is also logged if the clipboard is not available). A test evaluates the code of every level of the game and gets the same level back.
   - **WYSIWYG:** the map is drawn with the same tiles as the game (`createTilesManagerFromMap`, extracted from `MiniMap`, which now uses it too); `TilesManager.drawAll` accepts a map without start or goal.
-  - **Layout (pure):** `EditorLayout` (cell under the mouse, buttons). The toolbar is drawn with p5 primitives because the legacy panel images are not available.
+  - **Layout (pure):** `EditorLayout` (cell under the mouse, panel elements). See 0.10.0 for the toolbar.
 - **Tests (no mocks where possible):** `EditorMap`, `EditorValidation`, `LevelCode`, `EditorLayout`, `EditorKeys`, `EdgeDirections`, `TilesManagerFromMap` (every cell of any painted map, and of the 365 levels, is exactly one tile) and `PathFromMap`. Eight mutations (start anywhere, previous start kept, jumper not cycling, no path check, quotes not escaped, jumpers ignored, off-by-one cell, wrong key) make tests fail. `AllLevelsStartEnd` now uses `EdgeDirections` from the source instead of its own copy.
 - **Not covered by automated tests:** `Editor.ts` itself (p5 drawing and mouse reading). It was not run in a browser: check the toolbar layout, the hover tooltip and the clipboard copy.
 - **Bug found and fixed:** `TilesManager.getAllBlackTiles` returned the orange tiles. It was not used by the game.
+
+#### [x] 0.10.0 — Editor toolbar: the legacy panel
+- **What:** the toolbar is now the two images of the legacy editor (`img/editor/panel_editorv2_p1.png` and `_p2.png`, 800×84, loaded in `Images.editorPanelImages`), drawn over the top of the screen like the HUD of the game.
+  - **Page 1:** gateway (`5`), goal (`6`), ground (`0`), stone (`9`), path (`1`), ice path (`2`). **Page 2:** crystals (`3`), jumper (`4`), teleport in (`7`), teleport out (`8`). The tabs "1" and "2" next to *ELEMENTS PAGE* (or the `M` key) change the page. A tool selected with its key switches to its page.
+  - **Common buttons** in the same place on both pages: TEST (`T`), EXPORT (`E`), CLEAR (`C`).
+  - The selected tool is shown with a yellow frame around its icon (only on the page where it is); the element under the mouse is highlighted; the beige strip at the bottom shows the tooltip of the element under the mouse, otherwise the last message or the first problem of the map.
+  - **A MENU button is drawn over the right end of the beige strip** (and `Esc` works): the images have no way to leave the editor.
+  - The toolbar covers the first pixels of the board, like the HUD of the game: those pixels are not cells.
+- **Geometry (pure, tested):** the zones were measured on the images (icon frame, and a bigger zone that includes the label). They are in `EditorLayout`: `getPanelElements(page)`, `getPanelElementAtPosition(page, position)`. Tests check that the zones are inside the toolbar, that they do not overlap, that the frame of a tool is inside its zone, that every tool is on exactly one page, that the common buttons are the same on both pages, and that the PNG files have the size of the layout. The zones were also checked by drawing them over the images.
+- **TEST** shows "Test play is not available yet." (see *Editor: test play*).
 
 #### [ ] Editor: test play (M)
 - `T` toggles *edit ↔ play-test* with legacy defaults (money 300, lives 7); leaving the test restores the edited map exactly. A *Play* button instead of the key is also fine.
@@ -226,7 +237,7 @@ Mobile/touch controls (right-click sell has no touch equivalent) · tower target
 2. **Balance.** Costs and sell values match the legacy game; damage, range and rewards do not (Appendix B). Keep the new values or restore the old ones?
 3. **Backend.** The legacy game loaded levels, scores and "award money" from a PHP server. Static-only with `localStorage` (proposed) or a service later?
 4. **Assets.** Missing sprites/sounds must come from your old project (Appendix C). Until then I can draw placeholders with p5 primitives, as the legacy ice tile did.
-5. **Editor look.** The 0.9.0 toolbar is drawn with p5 primitives (no legacy images). Recreate the legacy two-panel bar (`panel_editorv2_p1/p2`) or keep a drawn one? Tell me after seeing it.
+5. ~~Editor look~~ — **resolved in 0.10.0**: the legacy panel images are used. The only addition is the MENU button over the message strip.
 
 6. ~~Route at branches~~ — **resolved in 0.5.0**: the legacy turning rule is reproduced exactly.
 
@@ -282,4 +293,4 @@ Mobile/touch controls (right-click sell has no touch equivalent) · tower target
 
 Already in `img/`: `ground.jpg`, `tiles/crystal.png`, `tiles/jumper1-3.png`, towers, enemies, magics, HUD and menu buttons.
 
-Missing: `teleportin.png`, `teleportout.png` (the teleports are drawn with circles meanwhile), `final_triste.png`, `final_feliz.png`, `boton_reintentar.png`, `boton_continuar.png`, `alma_libre.png`, `alma_capturada.png`, `heart.png`, `speed.png`, `targetenemigo.png`, `particlecrystal.png`, `particlemagic2.png`, `particlemagic3.png`, `panel_editorv2_p1.png`, `panel_editorv2_p2_v2.png`, and the sound files (ids 0–13).
+Missing: `teleportin.png`, `teleportout.png` (the teleports are drawn with circles meanwhile), `final_triste.png`, `final_feliz.png`, `boton_reintentar.png`, `boton_continuar.png`, `alma_libre.png`, `alma_capturada.png`, `heart.png`, `speed.png`, `targetenemigo.png`, `particlecrystal.png`, `particlemagic2.png`, `particlemagic3.png`, and the sound files (ids 0–13).
