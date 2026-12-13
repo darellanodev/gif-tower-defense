@@ -1,47 +1,72 @@
 import { MapDataType } from '../types/mapDataType'
 import { AllLevels } from '../levels/levelsData/AllLevels'
 import { Config } from '../Config'
+import { quoteText } from '../editor/LevelCode'
+import { createPathFromMap } from '../levels/path/PathFromMap'
+import { cleanLegacyText } from './LegacyText'
+import { splitOldLevelFields } from './OldLevelFields'
+
+const MAP_DATA_VALUES = 5
+const MIN_DIRECTION = 1
+const MAX_DIRECTION = 4
+
+type NewLevelData = {
+  author: string
+  id: number
+  title: string
+  comments: string
+  rowsmap: string[]
+  money: number
+  startDirection: number
+  endDirection: number
+}
+
+const UNREADABLE_LEVEL: NewLevelData = {
+  author: '',
+  id: NaN,
+  title: '',
+  comments: '',
+  rowsmap: [],
+  money: NaN,
+  startDirection: NaN,
+  endDirection: NaN,
+}
 
 export class OldLevelConverter {
   #oldLevelData: string
-  #newLevelData: any
+  #newLevelData: NewLevelData = UNREADABLE_LEVEL
   // example of an oldLevelData: "(12,'question','ocliboy','0000000000000000,x111111111111110,0000002222220010,0111020000002010,0101000022220010,0101000020000010,0101000000000010,0101000020000010,0101111111111110,0y00000000000000@1,3,50,450,150',1297020179,'127.0.0.1',0,288,3),"
   constructor(oldLevelData: string) {
     this.#oldLevelData = oldLevelData
     this.#convert()
   }
+  // a line that can not be read gives a level without map, so it is never valid
   #convert() {
-    this.#newLevelData = {
-      author: this.#extractAuthor(),
-      id: this.#extractId(),
-      title: this.#extractTitle(),
-      comments: '',
-      rowsmap: this.#swapStartAndEndSymbols(this.#extractRowsmap()),
-      money: this.#extractMoney(),
-      startDirection: this.#extractStartDirection(),
-      endDirection: this.#extractEndDirection(),
+    const fields = splitOldLevelFields(this.#oldLevelData)
+    if (fields === null) {
+      return
     }
-  }
-  #extractAuthor() {
-    const arr = this.#oldLevelData.split(',')
-    return arr[2].replace(/'/g, '').trim()
-  }
-  #extractTitle() {
-    const arr = this.#oldLevelData.split(',')
-    return arr[1].replace(/'/g, '').trim()
-  }
-  #extractId() {
-    const arr = this.#oldLevelData.split(',')
-    const str = arr[0].replace(/\(/g, '').trim()
-    return Number.parseInt(str)
-  }
-  #getMapParts() {
-    const arr = this.#oldLevelData.split("'")
-    return arr[5].split('@')
-  }
-  #extractRowsmap() {
-    const levelmap = this.#getMapParts()[0].trim()
-    return levelmap.split(',')
+    const mapParts = fields[3].split('@')
+    if (mapParts.length !== 2) {
+      return
+    }
+    const mapData = mapParts[1].trim().split(',')
+    if (mapData.length !== MAP_DATA_VALUES) {
+      return
+    }
+
+    this.#newLevelData = {
+      author: cleanLegacyText(fields[2]),
+      id: Number.parseInt(fields[0]),
+      title: cleanLegacyText(fields[1]),
+      comments: '',
+      rowsmap: this.#swapStartAndEndSymbols(mapParts[0].trim().split(',')),
+      money: Number.parseInt(mapData[4]),
+      // the new start tile is the legacy gateway ('y'), the second number of the legacy data
+      startDirection: Number.parseInt(mapData[1]),
+      // the new end tile is the legacy goal ('x'), the first number of the legacy data
+      endDirection: Number.parseInt(mapData[0]),
+    }
   }
   get #rowsmapText() {
     const rows = this.rowsmap
@@ -67,25 +92,6 @@ export class OldLevelConverter {
         .map((char) => (char === 'x' ? 'y' : char === 'y' ? 'x' : char))
         .join(''),
     )
-  }
-  #getMapData() {
-    const datamap = this.#getMapParts()[1].trim()
-    return datamap.split(',')
-  }
-  #extractMoney() {
-    const datamapParts = this.#getMapData()
-    return Number.parseInt(datamapParts[4])
-  }
-  // the new start tile is the legacy gateway ('y'), the second number of the legacy data
-  #extractStartDirection() {
-    const datamapParts = this.#getMapData()
-    return Number.parseInt(datamapParts[1])
-  }
-
-  // the new end tile is the legacy goal ('x'), the first number of the legacy data
-  #extractEndDirection() {
-    const datamapParts = this.#getMapData()
-    return Number.parseInt(datamapParts[0])
   }
 
   get author() {
@@ -135,9 +141,9 @@ export class OldLevelConverter {
     return `
     {
       id: ${this.id},
-      title: '${this.title}',
-      author: '${this.author}',
-      comments: '${this.comments}',
+      title: ${quoteText(this.title)},
+      author: ${quoteText(this.author)},
+      comments: ${quoteText(this.comments)},
       rowsMap: [
         ${this.#rowsmapText}
       ],
@@ -146,6 +152,29 @@ export class OldLevelConverter {
       endDirection: ${this.#endDirectionText},
     },
 `
+  }
+
+  toMapData(): MapDataType {
+    return {
+      id: this.id,
+      title: this.title,
+      author: this.author,
+      comments: this.comments,
+      rowsMap: this.rowsmap,
+      money: this.money,
+      startDirection: this.startDirection,
+      endDirection: this.endDirection,
+    }
+  }
+
+  // Two levels with the same key are the same level to play: the same map and the same directions. The title,
+  // the author and the id do not matter
+  static getMapKey(level: MapDataType): string {
+    return `${level.rowsMap.join(',')}|${level.startDirection}|${level.endDirection}`
+  }
+
+  get mapKey(): string {
+    return OldLevelConverter.getMapKey(this.toMapData())
   }
 
   #existsInAvailableTiles(availableTiles: string[], character: string) {
@@ -157,8 +186,10 @@ export class OldLevelConverter {
   }
 
   canBeConverted(availableTiles: string[]): boolean {
-    const rowsMap = this.#extractRowsmap()
-    for (const row of rowsMap) {
+    if (this.rowsmap.length === 0) {
+      return false
+    }
+    for (const row of this.rowsmap) {
       const chars = row.split('')
       for (const char of chars) {
         if (!this.#existsInAvailableTiles(availableTiles, char)) {
@@ -168,10 +199,13 @@ export class OldLevelConverter {
     }
     return true
   }
+  #isValidDirection(direction: number) {
+    return direction >= MIN_DIRECTION && direction <= MAX_DIRECTION
+  }
   // A valid map has 10 rows of 16 symbols, one start (x) and one end (y) tile, and a teleport out (q) for the
-  // teleport in (p): there is at most one pair
+  // teleport in (p): there is at most one pair. The directions are 1-4 and there is money to build.
   hasValidMap(): boolean {
-    const rowsMap = this.#extractRowsmap()
+    const rowsMap = this.rowsmap
     const symbols = rowsMap.join('')
     const count = (symbol: string) => symbols.split(symbol).length - 1
 
@@ -181,8 +215,24 @@ export class OldLevelConverter {
       count('x') === 1 &&
       count('y') === 1 &&
       count('p') === count('q') &&
-      count('p') <= 1
+      count('p') <= 1 &&
+      this.#isValidDirection(this.startDirection) &&
+      this.#isValidDirection(this.endDirection) &&
+      Number.isInteger(this.money)
     )
+  }
+
+  // The level is playable only if the enemies arrive at the end tile with the rules of the game
+  reachesEnd(): boolean {
+    if (!this.hasValidMap()) {
+      return false
+    }
+    const path = createPathFromMap(this.toMapData())
+    if (path === null) {
+      return false
+    }
+    path.makeOrders()
+    return path.endReached
   }
 
   existsLevelId(allLevels: MapDataType[], processedLevel: string) {
@@ -190,12 +240,19 @@ export class OldLevelConverter {
       new RegExp(`\\(${level.id},`).test(processedLevel),
     )
   }
-  shouldSkipLevel(limit: number, totalProcessed: number) {
+  // knownMapKeys has the keys (mapKey) of the levels that are already in the game: the same level is not added twice
+  shouldSkipLevel(
+    limit: number,
+    totalProcessed: number,
+    knownMapKeys: ReadonlySet<string> = new Set(),
+  ) {
     return (
       !this.canBeConverted(Config.availableTiles) ||
       !this.hasValidMap() ||
       this.existsLevelId(AllLevels.data, this.#oldLevelData) ||
-      (limit != 0 && totalProcessed >= limit)
+      (limit != 0 && totalProcessed >= limit) ||
+      knownMapKeys.has(this.mapKey) ||
+      !this.reachesEnd()
     )
   }
 }

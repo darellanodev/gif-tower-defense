@@ -19,8 +19,8 @@ Tower defense game built with **TypeScript + p5.js**.
 | `pnpm run test`               | Run all tests once            |
 | `pnpm run test:watch`         | Run tests in watch mode       |
 | `pnpm run test:coverage`      | Run tests with V8 coverage    |
-| `pnpm run sortlevels`         | Sort AllLevels.ts by ID       |
-| `pnpm run oldlevelsconverter` | Convert old level format      |
+| `pnpm run sortlevels`         | Sort AllLevels.ts by ID (writes `AllLevelsSorted.ts`, same format) |
+| `pnpm run oldlevelsconverter` | Convert the valid, reachable and not duplicated legacy levels |
 
 ---
 
@@ -111,6 +111,12 @@ Symbols: `x`=start, `y`=end, `0`=buildable (orange), `1`=path, `2`=blocked (blac
 
 `x` is where the enemies enter and `y` where they leave. The legacy game was the other way round (it spawned enemies at `y`), so `OldLevelConverter` swaps both symbols and uses the legacy directions as they are: `startDirection` is the direction in which the enemies enter the map through `x`, `endDirection` the one in which they leave through `y`.
 
+### Level data workflow
+
+- `src/levels/levelsData/AllLevels.ts` (1591 levels, sorted by id, ~830 KB) is the game's level list. Its format is the one of `formatLevelAsCode` (editor export) inside `formatAllLevelsFile`; a test checks that the file is exactly what `sortlevels` writes, so keep that format (paste the new entries and run `sortlevels`, then replace the file with `AllLevelsSorted.ts`).
+- `oldLevels.txt` has the legacy levels that are **not** imported, `oldLevelsProcessed.txt` the ones that are. `pnpm run oldlevelsconverter` converts the pending levels that have a valid map, whose end tile is reached by the enemies (`reachesEnd`) and whose map and directions are not in the game yet (`mapKey`); the others stay in `oldLevels.txt`. It writes the converted entries to `oldLevelsConverted.json` (git-ignored, paste them in `AllLevels.ts`).
+- `OldLevelConverter` reads the SQL tuple with `splitOldLevelFields` (texts can have commas, `@` and escaped apostrophes), removes legacy backslashes and repairs mojibake (`LegacyText`).
+
 Enemies follow the legacy turning rule (`src/levels/path/PathDirection.ts`): straight while possible, otherwise the first walkable neighbour in the order left, right, up, down without going back; in a dead end they turn back.
 
 ---
@@ -149,7 +155,9 @@ The plan to port the legacy game (processing.js, 2012) lives in [`ROADMAP.md`](.
 - `STATE_PLAY_SURVIVAL_GAME_OVER` is set but never drawn (`src/index.ts` has no case for it).
 - `Wallet`, `Player` and several static counters are not reset by `Game.loadLevel`.
 - All the tile symbols of the legacy game are supported (`Config.availableTiles`: `0 1 2 x y s c 5 6 7 p q`). The teleports are drawn with circles until `teleportin.png` / `teleportout.png` exist.
-- 32 imported levels never reach the end tile, exactly as in the legacy game (no route, or intentional loops). They are listed in `test/levels/AllLevelsPaths.test.ts`; do not import a new level that does not reach the end unless it is a known case.
+- 32 imported levels never reach the end tile, exactly as in the legacy game (no route, or intentional loops). They are listed in `test/levels/AllLevelsPaths.test.ts`; do not import a new level that does not reach the end unless it is a known case (the converter skips them: 255 legacy levels like that are still in `oldLevels.txt`).
+- All the level data (1591 levels) is in the main bundle (no lazy loading yet) and the survival menu has 107 pages.
+- Levels 198, 263, 267 and 289 have a title or an author broken by the old converter (commas, backslashes); see ROADMAP 0.11.0.
 - `Config.gameMode` is committed as `MODE.TESTING`.
 - No sound. The editor (`src/editor/`) can paint, validate and export, but it cannot test-play, save or import levels yet. The *Today's* menu button is disabled.
 

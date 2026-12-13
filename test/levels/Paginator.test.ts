@@ -59,3 +59,14 @@ test('getLabels, when there are 25 level pages and the current group of pages is
 
   expect(result).toStrictEqual(expected)
 })
+
+test('getLabels, when there are 107 level pages (all the levels of the game) and the current group of pages is 11, returns the last pages', () => {
+  const expected = ['<<', '101', '102', '103', '104', '105', '106', '107', '>>']
+
+  const levelsPages = 107
+  const currentPagesGroup = 11
+  const paginator = new Paginator(levelsPages)
+  const result = paginator.getLabels(currentPagesGroup)
+
+  expect(result).toStrictEqual(expected)
+})

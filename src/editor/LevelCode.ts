@@ -11,7 +11,7 @@ const directionName = (direction: number) => {
   return entry[0]
 }
 
-const quote = (text: string) =>
+export const quoteText = (text: string) =>
   `'${text.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`
 
 // The level as an entry for the list of src/levels/levelsData/AllLevels.ts, ready to paste
@@ -21,9 +21,9 @@ export const formatLevelAsCode = (map: MapDataType): string => {
   return [
     '    {',
     `      id: ${map.id},`,
-    `      title: ${quote(map.title)},`,
-    `      author: ${quote(map.author)},`,
-    `      comments: ${quote(map.comments)},`,
+    `      title: ${quoteText(map.title)},`,
+    `      author: ${quoteText(map.author)},`,
+    `      comments: ${quoteText(map.comments)},`,
     '      rowsMap: [',
     rows,
     '      ],',

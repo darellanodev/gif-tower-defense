@@ -48,15 +48,16 @@ Run the command `pnpm install`
 ## Utility to convert old levels data to new levels data format
 
 - Run `pnpm run oldlevelsconverter`.
+  - Only the levels with a valid map, whose end tile is reached by the enemies and that are not already in the game (same id or same map and directions) are converted. The others stay in `oldLevels.txt`.
   - Processed levels are removed from `oldLevels.txt`.
   - New levels are added to `oldLevelsProcessed.txt`
   - New levels are added in JSON format to `oldLevelsConverted.json`. You can then add them to `AllLevels.ts` and run the utility to order levels by their ID, as explained in the next section.
 
 ## Utility to order levels by their ID
 
-- Run `pnpm run sortLevels.ts` or execute the `run_sorter_levels.sh` script.
+- Run `pnpm run sortlevels` or execute the `run_sorter_levels.sh` script.
 
-This will generate a `AllLevelsSorted.ts` file. After that, you can delete the `AllLevels.ts` file and rename `AllLevelsSorted.ts` to `AllLevels.ts`.
+This will generate a `AllLevelsSorted.ts` file with the same format as `AllLevels.ts` (only the new levels will differ). After that, you can delete the `AllLevels.ts` file and rename `AllLevelsSorted.ts` to `AllLevels.ts`.
 
 ## Roadmap
 

@@ -23,6 +23,7 @@ Status legend: `[x]` done · `[ ]` pending.
 - [x] **0.8.0** — Teleports `p` `q` (+ converter map validation, 10 teleport levels imported). All the tile types of the legacy game are supported now.
 - [x] **0.9.0** — Level editor, first slice: painting with every tool, live validation, export (+ `getAllBlackTiles` fix).
 - [x] **0.10.0** — Editor toolbar with the legacy panel images (two pages, keys `T` and `M`).
+- [x] **0.11.0** — Bulk import of the legacy levels (+1226 levels, 1591 in total; the converter and `sortlevels` were fixed).
 
 ---
 
@@ -43,7 +44,7 @@ Status legend: `[x]` done · `[ ]` pending.
 | Crystal tile `c` | **Done** (0.6.0; no particles or sound yet) | — |
 | Jumper tiles `5` `6` `7` | **Done** (0.7.0; no jump sound) | — |
 | Teleport tiles `p` `q` | **Done** (0.8.0; drawn with circles: `teleportin.png`/`teleportout.png` are still missing) | Teleport sprites |
-| ~1500 old levels | **No longer blocked by tiles** (1495 convertible, 1240 reach the end); only 40 imported so far | Bulk import |
+| ~1500 old levels | **Imported in 0.11.0**: 1226 new levels (1591 in total). 296 stay in `oldLevels.txt` on purpose (unreachable end, invalid map or duplicate) | Lazy loading of the level data |
 | **Level editor** | **Partial** (0.9.0: paint, validate, export). Missing: test play, save/import, "My levels" | Editor: test play, Editor: save and import |
 | Sound effects | Missing | Sound effects |
 | Heatmap (key `H`) | Missing | Heatmap |
@@ -68,6 +69,8 @@ Status legend: `[x]` done · `[ ]` pending.
 So: ice is the cheapest warm-up, crystals the biggest single unlock, and teleports are needed to reach 100 %.
 
 Numbers above were computed before 0.3.0. Imported so far: 10 ice levels (28 and 40–48) and 10 crystal levels (478, 491, 630, 647, 651, 741, 761, 762, 831, 904) and 10 jumper levels (382, 394, 400, 408, 419, 421, 423, 424, 426, 435). In a full dry run 921 old levels were convertible and 295 of the 350 with jumpers reach the end tile with the current engine. and 10 teleport levels (466, 467, 468, 469, 471, 545, 603, 608, 704, 717). In a dry run with 0.8.0 the converter accepted 1495 of the 1532 pending levels (the other 37 have an invalid map), 1240 of them reach the end tile, and 406 of the 602 with teleports use the teleport on their route.
+
+**Update (0.11.0):** all the convertible levels that reach the end tile were imported (1226 more). `oldLevels.txt` keeps the 296 that were not: 255 do not reach the end, 37 have an invalid map and 4 are copies.
 
 ---
 
@@ -155,9 +158,19 @@ Each iteration in this phase follows the same recipe: new symbol in `constants/t
 - **Imported levels:** 466, 467, 468, 469, 471, 545, 603, 608, 704, 717.
 - **Left out:** the sprites (`teleportin.png`, `teleportout.png`; when they exist `TileTeleportIn/Out.drawTile` can draw them like `TileJumper`), a sound, and the legacy case of two pairs (the editor never allowed it; the converter rejects it).
 
-#### [ ] Bulk level import and scalable level menu (M)
-- **Why:** `AllLevels.ts` would grow from ~325 to ~1900 levels (~27 k lines) and the survival menu pages at 15 mini-maps per page (`LevelsDataProvider`, ~127 pages).
-- **Tasks:** run the converter for all unlocked levels (the converter now rejects invalid maps; de-duplicate identical maps; only 1240 of the 1495 convertible levels reach the end tile, import only those and keep unreachable ones for the known-cases list only if they are intentional); move level data to JSON loaded lazily (keep a small fixture set in tests); paginator jump (first/last/“go to page”), optional search by title/author; keep `sortlevels` working.
+#### [x] 0.11.0 — Bulk import of the legacy levels
+- **Source:** `oldLevels.txt` (the legacy levels curated by hand: anonymised authors, no offensive titles, no apostrophes) cross-checked with the full legacy SQL dump (1913 levels). The 365 levels that the game had are untouched (byte for byte); the SQL also has 27 levels without a valid start or goal tile (empty maps, `test`...) that had already been discarded and are not in `oldLevels.txt` either.
+- **Rule (the one of `AGENTS.md`):** a legacy level is imported only if the map is valid, the enemies reach the end tile with the engine of the game and its map and directions are not already in the game. Of the 1522 pending levels: **1226 imported**, 255 do not reach the end, 37 have an invalid map and 4 are exact copies of another one. Those 296 stay in `oldLevels.txt`; the end-not-reached ones behave the same in the legacy game (many are loops on purpose). If you want them, add their ids to `KNOWN_UNREACHABLE_END_LEVEL_IDS`.
+- **Imported:** 1226 levels (ids 49 to 1917): 442 with ice, 951 with crystals, 576 with jumpers and 412 with teleports (many use several). The map, the money and the directions of every one were compared with the SQL dump: 0 differences.
+- **Converter fixed (`OldLevelConverter`):** it split the line by commas and apostrophes, so a title or an author with a comma or an apostrophe broke the level (this is what happened to levels 198 and 267, see below). Now `splitOldLevelFields` reads the SQL tuple with its quotes and escapes; the legacy backslashes are removed and the UTF-8 read as Windows-1252 (`DÃ©jÃ  vu`) is repaired (`LegacyText`); the text is escaped when the code is written; unreadable lines are skipped instead of throwing; the directions and the money must be valid. `shouldSkipLevel` also skips the levels whose end is not reached (`reachesEnd`, with the real `Path`) and the duplicated maps (`mapKey`).
+- **`sortlevels` fixed:** it now writes `AllLevelsSorted.ts` with the same format as `AllLevels.ts` (`formatAllLevelsFile`, built on `formatLevelAsCode`), so it can replace the file without a diff. A test checks that the sorted file of the current levels is exactly `AllLevels.ts`.
+- **Tests:** `OldLevelFields`, `LegacyText`, `OldLevelConverterTexts`, `OldLevelConverterImport`, `AllLevelsFile` and the paginator with 107 pages; `AllLevelsPaths` / `AllLevelsStartEnd` / the editor tests run over the 1591 levels (8610 tests in total). Mutating the reachability check, the duplicate check and the text cleaning makes tests fail.
+- **Side effects:** `AllLevels.ts` is 830 KB and goes in the main chunk (`index` from 228 KB to 612 KB, 52 KB to 126 KB gzipped). The menu has 107 pages (groups of 10 page buttons). Some titles have accents or symbols now (`Déjà vu`, `£1.99`, `AYAMAN-β`, `Þunderball`): the rest of the file was ASCII.
+- **Found and not changed:** four levels imported before have titles or authors broken by the old converter: 198 (author `M`, was `M,K`), 267 (title `Up`, author `Down`, was `Up, Down, Up, Dwn` by `Jam`), 263 and 289 (a stray backslash in the title: `Ur Rock\d`, `Can\t lose`).
+
+#### [ ] Scalable level menu and lazy level data (M)
+- **Why:** the survival menu pages at 15 mini-maps per page (`LevelsDataProvider`, 107 pages now) and all the levels are in the main bundle.
+- **Tasks:** move the level data to JSON loaded lazily (keep a small fixture set in tests); paginator jump (first/last/“go to page”), optional search by title/author.
 
 ### Phase 3 — Level editor
 
@@ -218,10 +231,10 @@ Legacy editor (`juego_editor2_min.pde`): 16×10 grid, two tool panels (toggle wi
 - Soul particles (`alma_capturada` rises when an enemy dies, `alma_libre` when it reaches the goal), loading screen with progress bar, final "happy" banner if a win condition is ever defined.
 
 ### Housekeeping (can piggy-back on any iteration)
-- `oldLevelsConverter.ts` only processes "the first N" convertible levels. Selecting levels (by reachability, by tile) needs a dry run on copies of the data files, as done in 0.6.0–0.8.0; a `--only ids` option or a reachability check in the converter would make it simpler.
+- `oldLevelsConverter.ts` converts every valid, reachable and not duplicated level (since 0.11.0; `Config.oldLevelsConverterLimit` still limits the number). A `--only ids` option would help to select levels by tile.
 - `Config.gameMode` is committed as `MODE.TESTING` (debug labels + testing money). Drive it from `import.meta.env.DEV` so production builds use `NORMAL`.
 - `README.md` still says Jest and Parcel; the project uses Vitest and Vite. `package.json` has an empty `description`.
-- `sortlevels` (`src/sortLevels.ts`) writes `startDirection`/`endDirection` as numbers instead of `DIRECTION.X` and reformats the whole file, so its output cannot replace `AllLevels.ts` without a huge diff. In 0.3.0 the new levels were inserted in id order by hand. Make it emit `DIRECTION.X` and the same formatting.
+- ~~`sortlevels` reformatted the whole file~~ — fixed in 0.11.0: its output has the format of `AllLevels.ts`.
 - `src/index.ts` has an "ugly hack" removing `defaultCanvas1` and a `contextmenu` workaround; worth revisiting once game states are refactored.
 
 ---
