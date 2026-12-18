@@ -22,6 +22,11 @@ Tower defense game built with **TypeScript + p5.js**.
 | `pnpm run sortlevels`         | Sort AllLevels.ts by ID (writes `AllLevelsSorted.ts`, same format) |
 | `pnpm run oldlevelsconverter` | Convert the valid, reachable and not duplicated legacy levels |
 
+### Deploy
+
+- `.github/workflows/deploy-pages.yml` publishes the game to GitHub Pages on every push to `main` (tests → build → deploy; a failure stops the publication). Pages must be set to the *GitHub Actions* source in the repository settings.
+- `dist/` must stay self-contained and independent of the URL it is served from (`base: './'`). The images are loaded at runtime with paths relative to the page (`img/...`, never `../img/...` or `/img/...`) and `vite.config.ts` copies `img/` into `dist/img/` when building.
+
 ---
 
 ## Code Style

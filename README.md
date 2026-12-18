@@ -45,6 +45,14 @@ Run the command `pnpm install`
 - Wait until the process finish
 - Open `dist/index.html` in VSCode and use Open with live server option (from Live Server VSCode extension)
 
+## Deploy to GitHub Pages (automatic)
+
+Every push to the `main` branch runs `.github/workflows/deploy-pages.yml`: it installs the dependencies, runs the tests, builds the game and publishes `dist/` to GitHub Pages. It can also be run by hand from the **Actions** tab (*Run workflow*).
+
+One-time setup: in the repository go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
+
+The game is then published at <https://darellanodev.github.io/gif-tower-defense/>.
+
 ## Utility to convert old levels data to new levels data format
 
 - Run `pnpm run oldlevelsconverter`.

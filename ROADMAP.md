@@ -24,6 +24,7 @@ Status legend: `[x]` done · `[ ]` pending.
 - [x] **0.9.0** — Level editor, first slice: painting with every tool, live validation, export (+ `getAllBlackTiles` fix).
 - [x] **0.10.0** — Editor toolbar with the legacy panel images (two pages, keys `T` and `M`).
 - [x] **0.11.0** — Bulk import of the legacy levels (+1226 levels, 1591 in total; the converter and `sortlevels` were fixed).
+- [x] **0.12.0** — Automatic deploy to GitHub Pages (GitHub Actions: tests + build + publish on every push to `main`).
 
 ---
 
@@ -167,6 +168,12 @@ Each iteration in this phase follows the same recipe: new symbol in `constants/t
 - **Tests:** `OldLevelFields`, `LegacyText`, `OldLevelConverterTexts`, `OldLevelConverterImport`, `AllLevelsFile` and the paginator with 107 pages; `AllLevelsPaths` / `AllLevelsStartEnd` / the editor tests run over the 1591 levels (8610 tests in total). Mutating the reachability check, the duplicate check and the text cleaning makes tests fail.
 - **Side effects:** `AllLevels.ts` is 830 KB and goes in the main chunk (`index` from 228 KB to 612 KB, 52 KB to 126 KB gzipped). The menu has 107 pages (groups of 10 page buttons). Some titles have accents or symbols now (`Déjà vu`, `£1.99`, `AYAMAN-β`, `Þunderball`): the rest of the file was ASCII.
 - **Found and not changed:** four levels imported before have titles or authors broken by the old converter: 198 (author `M`, was `M,K`), 267 (title `Up`, author `Down`, was `Up, Down, Up, Dwn` by `Jam`), 263 and 289 (a stray backslash in the title: `Ur Rock\d`, `Can\t lose`).
+
+#### [x] 0.12.0 — Automatic deploy to GitHub Pages
+- **Workflow:** `.github/workflows/deploy-pages.yml`. On every push to `main` (or manually from the Actions tab) it installs with `pnpm install --frozen-lockfile`, runs `pnpm run test` and `pnpm run build`, and publishes `dist/` with the official Pages actions. If the tests or the build fail nothing is published.
+- **Images:** the game loads them at runtime and they were not part of `dist/`, and the paths (`../img/...`) only worked when the page was served from a folder next to `img/`. Now the paths are relative to the page (`img/...`) and `vite.config.ts` has a small `copy-images` plugin that copies `img/` into `dist/img/` on build. `dist/` is self-contained: it works under `https://<user>.github.io/<repo>/` or in any other folder.
+- **One-time setup in GitHub:** Settings → Pages → Build and deployment → Source: **GitHub Actions**.
+- **Found and not changed:** `css/style.css` (the one linked in `index.html`) is empty and `src/css/style.css` (the real one, dark centred background) is not linked or imported anywhere, so the page has the default white background in dev and in production.
 
 #### [ ] Scalable level menu and lazy level data (M)
 - **Why:** the survival menu pages at 15 mini-maps per page (`LevelsDataProvider`, 107 pages now) and all the levels are in the main bundle.
