@@ -5,3 +5,4 @@ dist
 coverage
 oldLevelsConverted.json
 AllLevelsSorted.ts
+graphify-out/
