@@ -1,0 +1,13 @@
+dist
+coverage
+node_modules
+pnpm-lock.yaml
+
+# written by hand
+*.md
+*.html
+*.css
+*.webmanifest
+
+# helper for the editor intellisense of p5, it is not part of the game
+global.d.ts

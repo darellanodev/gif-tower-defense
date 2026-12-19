@@ -28,7 +28,7 @@ Reference numbers (version 0.12.0): about 11.5 k lines of TypeScript in `src/` w
 | --- | --- | --- | --- |
 | CR-01 | High | S | The published build runs in `TESTING` mode (999999 money) |
 | CR-02 | High | S–M | Per-level state is not reset: money, lives, score and wave leak between levels *(fixed in 0.12.2)* |
-| CR-03 | Medium | S | ESLint is installed but not configured; Prettier fails on 268 files |
+| CR-03 | Medium | S | ESLint is installed but not configured; Prettier fails on 268 files *(fixed in 0.13.0)* |
 | CR-04 | Medium | S | `build` runs `tsc` without `--noEmit`, writing into `dist/` |
 | CR-05 | Medium | S | Tests are not type-checked (2 existing errors); types come from Jest |
 | CR-06 | Low | S | Leftovers of Jest, Parcel and React |
@@ -72,6 +72,8 @@ Effort: S = hours, M = a day or two, L = several days or a staged refactor.
 ### 2.2 Tooling, build and dependencies
 
 #### CR-03 — Lint is not working and Prettier fails on every file (Medium, S)
+
+**Status: fixed in 0.13.0** (see `ROADMAP.md`): LF everywhere with `.gitattributes`, `.editorconfig` and Prettier `endOfLine`; ESLint 10 with a flat configuration (0 errors, 49 warnings that are the debt of CR-08 and CR-13); `lint`, `lint:strict`, `format` and `format:check` scripts; lint and format check in the CI. The original finding follows.
 
 - **ESLint:** `eslint`, `@typescript-eslint/*` and `eslint-config-prettier` are in `devDependencies` but there is no ESLint configuration file, so `npx eslint src --ext .ts` stops with "Oops! Something went wrong!". No script runs it. ESLint 8 and `@typescript-eslint` 6 are also out of date.
 - **Prettier:** `prettier --check` reports 268 files because the repository uses CRLF line endings and Prettier 3 defaults to LF. With `--end-of-line crlf` all files pass, so the style itself is consistent.

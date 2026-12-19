@@ -27,6 +27,7 @@ Status legend: `[x]` done · `[ ]` pending.
 - [x] **0.12.0** — Automatic deploy to GitHub Pages (GitHub Actions: tests + build + publish on every push to `main`).
 - [x] **0.12.2** — `Game.loadLevel` starts every level from scratch (money, lives, score, wave, enemy counters, tiles, missiles, explosions).
 - [x] **0.12.3** — Fix: the test that compares `AllLevels.ts` with what `sortlevels` writes ignores the line endings (it failed in GitHub Actions, where the checkout is LF).
+- [x] **0.13.0** — Code quality tooling: LF line endings everywhere, working ESLint 10 and Prettier configuration, `lint` / `format` scripts, and both checks in the CI.
 
 ---
 
@@ -187,6 +188,14 @@ Each iteration in this phase follows the same recipe: new symbol in `constants/t
   - **The tiles:** `Game` created one `TilesManager` in its constructor and every `loadLevel` added the new tiles to it, so the tiles and towers of the previous levels stayed in the game (after A then B the second level had 357 orange tiles instead of 143). Now each level gets a new `TilesManager`; `Game.tilesManager` is a read-only getter so the tests can count the tiles.
 - **Tests:** `GameLoadLevel` loads level A, leaves traces of a played level, loads level B and checks money, lives, score, wave, enemy counters, instance lists and tiles; plus `reset` tests for `Player` and `Wallet`, `Enemy.resetCreationState` and `Missile.clearInstances`. Disabling the reset or the new `TilesManager` makes them fail. 8623 tests in total.
 - **Not covered by a test:** the pause button (`Button.isChecked` is private to `Game`) and the clearing of `FlyIndicator` and the three explosion lists is checked only through the `GameLoadLevel` test, not one by one.
+
+#### [x] 0.13.0 — Line endings, ESLint and Prettier
+- **Line endings:** the project had CRLF in the `.ts` files and LF in the scripts and in some `.md`, and the CI checkout is LF, which made a test fail in 0.12.3. Now everything is **LF**: `.gitattributes` (`* text=auto eol=lf`, images as binary), `.editorconfig`, and `"endOfLine": "lf"` in `.prettierrc.json`. `sortlevels` (`formatAllLevelsFile`) writes LF too and the test compares the file with its output exactly again.
+- **Prettier:** `pnpm run format` / `pnpm run format:check`. `.prettierignore` leaves out what is written by hand (`*.md`, `*.html`, `*.css`, `*.webmanifest`), `global.d.ts` and the lockfile. `tsconfig.json` was formatted.
+- **ESLint:** it was installed (version 8) without a configuration, so `eslint` crashed. Now ESLint 10 with `typescript-eslint` 8 in `eslint.config.js` (flat config, `eslint:recommended` + `typescript-eslint` recommended + `eslint-config-prettier`). `pnpm run lint` has **0 errors and 49 warnings**: they are the debt of the code review (21 `any`, 12 `==`, 9 unused variables, 4 `let` that could be `const`, 3 unused private members) and are warnings so no code had to change in this iteration. `pnpm run lint:strict` (`--max-warnings 0`) is the goal. Ignored on purpose: `src/levels/levelsData` (generated) and the stale `jest.config.js`; `no-control-regex` is off in `LegacyText.ts` and two rules are off in `global.d.ts`.
+- **CI:** `deploy-pages.yml` runs `lint` and `format:check` before the tests.
+- **After copying this version over the working tree:** run `pnpm install` (new ESLint packages) and, if `git status` shows line-ending changes, `git add --renormalize .`.
+- **Not done:** fixing the 49 warnings and removing the leftovers of Jest (`jest.config.js`, `tests.sh`, `@types/jest`) are still open (code review CR-06, CR-08, CR-13).
 
 #### [ ] Scalable level menu and lazy level data (M)
 - **Why:** the survival menu pages at 15 mini-maps per page (`LevelsDataProvider`, 107 pages now) and all the levels are in the main bundle.

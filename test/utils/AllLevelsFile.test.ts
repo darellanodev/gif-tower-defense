@@ -28,20 +28,18 @@ const level: MapDataType = {
 }
 
 describe('formatAllLevelsFile', () => {
-  test('the file has the header, one entry per level and the footer, with CRLF line endings', () => {
+  test('the file has the header, one entry per level and the footer, with LF line endings', () => {
     const result = formatAllLevelsFile([level])
 
     expect(
       result.startsWith(
-        "import { MapDataType } from '../../types/mapDataType'\r\n",
+        "import { MapDataType } from '../../types/mapDataType'\n",
       ),
     ).toBeTruthy()
-    expect(result).toContain("      title: 'it\\'s',\r\n")
-    expect(result).toContain('      startDirection: DIRECTION.RIGHT,\r\n')
-    expect(
-      result.endsWith('    },\r\n  ]\r\n}\r\n// cSpell:enable\r\n'),
-    ).toBeTruthy()
-    expect(result.replace(/\r\n/g, '')).not.toContain('\n')
+    expect(result).toContain("      title: 'it\\'s',\n")
+    expect(result).toContain('      startDirection: DIRECTION.RIGHT,\n')
+    expect(result.endsWith('    },\n  ]\n}\n// cSpell:enable\n')).toBeTruthy()
+    expect(result).not.toContain('\r')
   })
 
   test('the entries keep the order they are given', () => {
@@ -50,13 +48,9 @@ describe('formatAllLevelsFile', () => {
     expect(result.indexOf('id: 7,')).toBeLessThan(result.indexOf('id: 3,'))
   })
 
-  test('the file of the levels of the game is exactly what the sort levels utility writes (ignoring the line endings)', () => {
+  test('the file of the levels of the game is exactly what the sort levels utility writes', () => {
     const file = fs.readFileSync('./src/levels/levelsData/AllLevels.ts', 'utf8')
 
-    // the line endings of a checkout depend on the git configuration of each
-    // machine (CRLF on Windows, LF in GitHub Actions): only the content matters
-    const withLf = (text: string) => text.replace(/\r\n/g, '\n')
-
-    expect(withLf(formatAllLevelsFile(AllLevels.data))).toBe(withLf(file))
+    expect(formatAllLevelsFile(AllLevels.data)).toBe(file)
   })
 })

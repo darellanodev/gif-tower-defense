@@ -1,0 +1,9 @@
+# Line endings: LF in the repository and in every checkout (Windows, Linux, GitHub Actions)
+* text=auto eol=lf
+
+# Binary files: never touch them
+*.png binary
+*.gif binary
+*.jpg binary
+*.jpeg binary
+*.ico binary

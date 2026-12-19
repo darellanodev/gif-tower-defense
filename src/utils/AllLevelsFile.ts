@@ -14,9 +14,6 @@ const HEADER = [
 
 const FOOTER = ['  ]', '}', '// cSpell:enable', ''].join('\n')
 
-// The whole content of src/levels/levelsData/AllLevels.ts (with the line endings of the source files)
+// The whole content of src/levels/levelsData/AllLevels.ts
 export const formatAllLevelsFile = (levels: MapDataType[]): string =>
-  `${HEADER}${levels.map(formatLevelAsCode).join('')}${FOOTER}`.replace(
-    /\n/g,
-    '\r\n',
-  )
+  `${HEADER}${levels.map(formatLevelAsCode).join('')}${FOOTER}`
