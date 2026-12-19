@@ -1,6 +1,6 @@
 {
   "name": "gif-tower-defense",
-  "version": "0.13.0",
+  "version": "0.13.1",
   "description": "",
   "main": "index.js",
   "type": "module",
@@ -11,10 +11,10 @@
     "test": "vitest --run",
     "test:watch": "vitest --watch",
     "test:coverage": "vitest run --coverage",
-    "lint": "eslint .",
-    "lint:strict": "eslint . --max-warnings 0",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
+    "lint": "eslint src test \"*.{js,ts}\"",
+    "lint:strict": "eslint src test \"*.{js,ts}\" --max-warnings 0",
+    "format": "prettier --write src test .github \"*.{js,ts,json,yaml}\"",
+    "format:check": "prettier --check src test .github \"*.{js,ts,json,yaml}\"",
     "oldlevelsconverter": "tsx ./src/oldLevelsConverter.ts",
     "sortlevels": "tsx ./src/sortLevels.ts"
   },

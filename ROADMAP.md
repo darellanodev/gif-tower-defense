@@ -27,6 +27,7 @@ Status legend: `[x]` done · `[ ]` pending.
 - [x] **0.12.0** — Automatic deploy to GitHub Pages (GitHub Actions: tests + build + publish on every push to `main`).
 - [x] **0.12.2** — `Game.loadLevel` starts every level from scratch (money, lives, score, wave, enemy counters, tiles, missiles, explosions).
 - [x] **0.12.3** — Fix: the test that compares `AllLevels.ts` with what `sortlevels` writes ignores the line endings (it failed in GitHub Actions, where the checkout is LF).
+- [x] **0.13.1** — Fix: `lint` and `format:check` only look at the folders of the project (`src`, `test`, `.github` and the root config files); `graphify-out/` and `.opencode/` broke the CI of 0.13.0.
 - [x] **0.13.0** — Code quality tooling: LF line endings everywhere, working ESLint 10 and Prettier configuration, `lint` / `format` scripts, and both checks in the CI.
 
 ---

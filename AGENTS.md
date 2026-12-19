@@ -37,6 +37,7 @@ Tower defense game built with **TypeScript + p5.js**.
 
 - **No semicolons**, single quotes, trailing commas everywhere (Prettier: `.prettierrc.json`). Run `pnpm run format` before delivering
 - **Line endings: LF in every file** (`.gitattributes`, `.editorconfig` and Prettier `endOfLine`). Never write `\r\n` in generated files
+- **Lint and format scope:** `pnpm run lint` and `pnpm run format[:check]` only look at `src/`, `test/`, `.github/` and the config files of the root, so a folder created by a tool (`.opencode/`, `graphify-out/`...) cannot break the CI. If a new source folder is created (for example `tools/`), add it to those scripts in `package.json`
 - **ESLint** (`eslint.config.js`): errors must be zero. The warnings that exist (`any`, unused variables, `==`, `let` that could be `const`) are the debt listed in `docs/code-review-0.12.0.md`: do not add new ones, and remove the ones of the code you touch
 - **Classes**: PascalCase. Methods/properties: camelCase. Constants: UPPER_SNAKE
 - **Private fields**: Use ECMAScript `#field` syntax (not TS `private` keyword)

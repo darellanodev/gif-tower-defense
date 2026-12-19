@@ -3,6 +3,10 @@ coverage
 node_modules
 pnpm-lock.yaml
 
+# tools that leave files in the repository (AI assistants, code graphs...)
+.opencode
+graphify-out
+
 # written by hand
 *.md
 *.html
