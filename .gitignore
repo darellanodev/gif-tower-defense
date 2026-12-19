@@ -1,8 +1,8 @@
-.vscode
-node_modules
-dist
-.cache
-coverage
+.vscode/
+node_modules/
+dist/
+.cache/
+coverage/
 oldLevelsConverted.json
 AllLevelsSorted.ts
 graphify-out/
