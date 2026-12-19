@@ -23,8 +23,7 @@ export class Wallet {
         'Wallet is a singleton class, use getInstance to get the instance',
       )
     }
-    this.#mode = gameMode
-    this.initialMoney = money
+    this.reset(gameMode, money)
 
     // assign the singleton instance
     Wallet.#instance = this
@@ -39,6 +38,12 @@ export class Wallet {
   // clearInstance is for using in jest
   static clearInstance() {
     Wallet.#instance = null
+  }
+
+  // a new level starts with the money of that level (the instance is kept)
+  reset(gameMode: number, money: number) {
+    this.#mode = gameMode
+    this.initialMoney = money
   }
 
   set initialMoney(money: number) {

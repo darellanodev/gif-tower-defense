@@ -59,3 +59,31 @@ describe('set initialMoney', () => {
     expect(result).toBe(MONEY_IN_TESTING_MODE)
   })
 })
+
+describe('reset', () => {
+  test('after spending money, the wallet has the money of the new level', () => {
+    Wallet.clearInstance()
+    const wallet = Wallet.getInstance(MODE.NORMAL, 100)
+    wallet.decreaseMoney(40)
+
+    wallet.reset(MODE.NORMAL, 500)
+
+    expect(wallet.money).toBe(500)
+  })
+  test('in testing mode the money is the one of the testing mode', () => {
+    Wallet.clearInstance()
+    const wallet = Wallet.getInstance(MODE.NORMAL, 100)
+
+    wallet.reset(MODE.TESTING, 500)
+
+    expect(wallet.money).toBe(MONEY_IN_TESTING_MODE)
+  })
+  test('a negative money is not valid', () => {
+    Wallet.clearInstance()
+    const wallet = Wallet.getInstance(MODE.NORMAL, 100)
+
+    expect(() => wallet.reset(MODE.NORMAL, -1)).toThrow(
+      'Money must be a positive number',
+    )
+  })
+})

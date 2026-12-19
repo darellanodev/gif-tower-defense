@@ -33,6 +33,10 @@ export class ExplosionMagicFireball extends Explosion {
     })
   }
 
+  static clearInstances() {
+    ExplosionMagicFireball.instances = []
+  }
+
   static removeDeadInstances() {
     ExplosionMagicFireball.instances = ExplosionMagicFireball.instances.filter(
       (e) => e.particleSystem!.hasAnyAliveParticles,

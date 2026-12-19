@@ -25,6 +25,7 @@ Status legend: `[x]` done · `[ ]` pending.
 - [x] **0.10.0** — Editor toolbar with the legacy panel images (two pages, keys `T` and `M`).
 - [x] **0.11.0** — Bulk import of the legacy levels (+1226 levels, 1591 in total; the converter and `sortlevels` were fixed).
 - [x] **0.12.0** — Automatic deploy to GitHub Pages (GitHub Actions: tests + build + publish on every push to `main`).
+- [x] **0.12.2** — `Game.loadLevel` starts every level from scratch (money, lives, score, wave, enemy counters, tiles, missiles, explosions).
 
 ---
 
@@ -94,9 +95,9 @@ Numbers above were computed before 0.3.0. Imported so far: 10 ice levels (28 and
   - On the 32 unreachable levels the legacy enemies circulated forever; here they follow `PATH_MAX_SEARCHES` (1000) orders and then count as having reached the goal.
 
 #### [ ] Level lifecycle: game over, retry, exit to menu (M)
-- **Why first:** today `STATE_PLAY_SURVIVAL_GAME_OVER` is set but `index.ts` has no case for it, so the screen freezes. Also `Game.loadLevel` calls `Wallet.getInstance(...)`, which returns the existing wallet and ignores the new level's money, and `Player` (lives, wave, score) and several statics (`Enemy.allowCreateEnemies/waveEnemies/createEnemyTime`, `Missile`, `Explosion*`, `FlyIndicator`, `Path.orders`) are never reset. Retry and "back to menu" are impossible until this is fixed.
+- **Why first:** today `STATE_PLAY_SURVIVAL_GAME_OVER` is set but `index.ts` has no case for it, so the screen freezes, and there is no way back to the menu from a level. The level state reset that retry and "back to menu" need is done (0.12.2); what is left is the UI.
 - **Legacy:** `final_triste.png` banner (500×154 at 150,144); the retry button appears after a 5 s countdown (`reintentartimer`); 7 initial lives.
-- **Tasks:** a single `resetLevelState()` (or `clearInstance()` for each singleton); draw game over overlay; buttons *Retry* (same level) and *Menu*; exit-to-menu button/key (`Esc`) during play; pause overlay text (`(PAUSE)` / `PRESS 'P' TO RESUME`).
+- **Tasks:** ~~a single `resetLevelState()`~~ (done in 0.12.2); draw game over overlay; buttons *Retry* (same level) and *Menu*; exit-to-menu button/key (`Esc`) during play; pause overlay text (`(PAUSE)` / `PRESS 'P' TO RESUME`).
 - **Done when:** playing level A, losing, retrying and then playing level B all start with fresh money/lives/wave/score; tests cover the reset.
 - **Assets needed:** `final_triste.png`, `boton_reintentar.png` (or draw with p5).
 
@@ -174,6 +175,17 @@ Each iteration in this phase follows the same recipe: new symbol in `constants/t
 - **Images:** the game loads them at runtime and they were not part of `dist/`, and the paths (`../img/...`) only worked when the page was served from a folder next to `img/`. Now the paths are relative to the page (`img/...`) and `vite.config.ts` has a small `copy-images` plugin that copies `img/` into `dist/img/` on build. `dist/` is self-contained: it works under `https://<user>.github.io/<repo>/` or in any other folder.
 - **One-time setup in GitHub:** Settings → Pages → Build and deployment → Source: **GitHub Actions**.
 - **Found and not changed:** `css/style.css` (the one linked in `index.html`) is empty and `src/css/style.css` (the real one, dark centred background) is not linked or imported anywhere, so the page has the default white background in dev and in production.
+
+#### [x] 0.12.2 — Every level starts from scratch
+- **Problem:** `Game.loadLevel` did not reset what lives longer than a level. Not reachable from the UI yet (there is no way back to the menu from a level), but it blocks *Retry*, *Exit to menu* and *Editor: test play*.
+- **Fixed:** `Game.#resetLevelState()`, called at the beginning of `loadLevel`, now resets:
+  - `Wallet` (`reset(gameMode, money)`; `getInstance` returned the previous wallet and ignored the money of the new level) and `Player` (`reset()`: 7 lives, no score, wave 1). The instances are kept because other singletons hold references to them (`TileOrangeCreator`, `TowerYellowCreator`).
+  - `Enemy.resetCreationState()` (`waveEnemies`, `createEnemyTime`, `allowCreateEnemies`).
+  - The static lists of `Missile`, `ExplosionEnemy`, `ExplosionMagicFireball`, `ExplosionMagicIceball` and `FlyIndicator` (`clearInstances()`).
+  - The pause button and the game speed.
+  - **The tiles:** `Game` created one `TilesManager` in its constructor and every `loadLevel` added the new tiles to it, so the tiles and towers of the previous levels stayed in the game (after A then B the second level had 357 orange tiles instead of 143). Now each level gets a new `TilesManager`; `Game.tilesManager` is a read-only getter so the tests can count the tiles.
+- **Tests:** `GameLoadLevel` loads level A, leaves traces of a played level, loads level B and checks money, lives, score, wave, enemy counters, instance lists and tiles; plus `reset` tests for `Player` and `Wallet`, `Enemy.resetCreationState` and `Missile.clearInstances`. Disabling the reset or the new `TilesManager` makes them fail. 8623 tests in total.
+- **Not covered by a test:** the pause button (`Button.isChecked` is private to `Game`) and the clearing of `FlyIndicator` and the three explosion lists is checked only through the `GameLoadLevel` test, not one by one.
 
 #### [ ] Scalable level menu and lazy level data (M)
 - **Why:** the survival menu pages at 15 mini-maps per page (`LevelsDataProvider`, 107 pages now) and all the levels are in the main bundle.

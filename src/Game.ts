@@ -101,6 +101,11 @@ export class Game {
     }
   }
 
+  // read only: the tiles of the level that is loaded (used by the tests)
+  get tilesManager() {
+    return this.#tilesManager
+  }
+
   isGameModeTesting(): boolean {
     return this.#gameMode === MODE.TESTING
   }
@@ -108,6 +113,8 @@ export class Game {
   #initializeWallet(levelMap: MapDataType) {
     const gameMode = this.isGameModeTesting() ? MODE.TESTING : MODE.NORMAL
     this.#wallet = Wallet.getInstance(gameMode, levelMap.money)
+    // getInstance returns the wallet of the previous level, if any
+    this.#wallet.reset(gameMode, levelMap.money)
   }
 
   #initializeEnemySystem() {
@@ -200,9 +207,25 @@ export class Game {
     this.#hudSystem.setControls(this.#controls!)
   }
 
+  // everything that lives longer than one level must start from scratch.
+  // The systems (enemies, towers, HUD, magics...) are created again in loadLevel
+  #resetLevelState() {
+    this.#gameSpeed.reset()
+    this.#buttonPause.uncheck()
+    this.#player.reset()
+    this.#tilesManager = new TilesManager()
+
+    Enemy.resetCreationState()
+    Missile.clearInstances()
+    ExplosionEnemy.clearInstances()
+    ExplosionMagicFireball.clearInstances()
+    ExplosionMagicIceball.clearInstances()
+    FlyIndicator.clearInstances()
+  }
+
   loadLevel(levelId: number) {
     const levelMap = this.#levelsDataProvider.getById(levelId)
-    this.#gameSpeed.reset()
+    this.#resetLevelState()
     // the order is important
     this.#initializeWallet(levelMap)
     this.#initializeAllSystems()

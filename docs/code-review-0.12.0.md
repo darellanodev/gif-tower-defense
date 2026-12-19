@@ -27,7 +27,7 @@ Reference numbers (version 0.12.0): about 11.5 k lines of TypeScript in `src/` w
 | ID | Severity | Effort | Finding |
 | --- | --- | --- | --- |
 | CR-01 | High | S | The published build runs in `TESTING` mode (999999 money) |
-| CR-02 | High | S–M | Per-level state is not reset: money, lives, score and wave leak between levels |
+| CR-02 | High | S–M | Per-level state is not reset: money, lives, score and wave leak between levels *(fixed in 0.12.2)* |
 | CR-03 | Medium | S | ESLint is installed but not configured; Prettier fails on 268 files |
 | CR-04 | Medium | S | `build` runs `tsc` without `--noEmit`, writing into `dist/` |
 | CR-05 | Medium | S | Tests are not type-checked (2 existing errors); types come from Jest |
@@ -67,6 +67,7 @@ Effort: S = hours, M = a day or two, L = several days or a staged refactor.
 - **Probably the same problem *(inferred, not tested)*:** the static fields `Enemy.waveEnemies`, `Enemy.allowCreateEnemies`, `Enemy.createEnemyTime`, the static instance lists of `Missile`, `ExplosionEnemy`, `ExplosionMagicFireball`, `ExplosionMagicIceball` and `FlyIndicator`, and `Path.orders` / `speedFactors` / `jumps` / `teleports` (the last four are overwritten on every load, so they are fine).
 - **Why it is easy to miss today:** in `TESTING` mode the wallet is always 999999 (CR-01), which hides the money part.
 - **Recommendation:** short term, reset `Wallet`, `Player` and the static lists at the start of `loadLevel()`, and add a test that loads two levels in a row. Long term, build a fresh game session per level instead of resetting singletons (see CR-10).
+- **Status: fixed in 0.12.2** (see `ROADMAP.md`). The fix also found something this review missed: `Game` created a single `TilesManager` in its constructor and every `loadLevel` kept adding tiles to it, so the tiles and towers of the previous levels stayed in the game. The known limitation of the review applies here: it was not reachable from the UI yet (there is no way back to the menu from a level, as `ROADMAP.md` already said under *Level lifecycle*).
 
 ### 2.2 Tooling, build and dependencies
 

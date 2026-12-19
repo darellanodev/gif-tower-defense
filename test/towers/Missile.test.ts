@@ -47,3 +47,10 @@ test('damage, when the missile has hit and the instances are updated again befor
 
   expect(enemy.damage).toBe(damageAfterHit)
 })
+
+test('instances length, when clearing the instances of a missile that is still alive, return 0 instances', () => {
+  instantiateMissile()
+  Missile.clearInstances()
+  const result = Missile.instances.length
+  expect(result).toBe(0)
+})

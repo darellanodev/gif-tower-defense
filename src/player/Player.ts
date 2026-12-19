@@ -1,7 +1,9 @@
+import { PLAYER_INITIAL_LIVES } from '../constants/player'
+
 export class Player {
   static #instance: Player | null = null
 
-  #lives: number = 7
+  #lives: number = PLAYER_INITIAL_LIVES
   #score: number = 0
   #wave: number = 1
   constructor() {
@@ -36,6 +38,14 @@ export class Player {
 
   set score(value) {
     this.#score = value
+  }
+
+  // a new level starts with the initial lives, no score and the first wave
+  // (the instance is kept: other objects hold a reference to it)
+  reset() {
+    this.#lives = PLAYER_INITIAL_LIVES
+    this.#score = 0
+    this.#wave = 1
   }
 
   increaseWave() {

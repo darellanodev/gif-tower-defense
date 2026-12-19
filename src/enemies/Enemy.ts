@@ -18,6 +18,13 @@ export class Enemy extends Obj {
   static allowCreateEnemies: boolean = true
   static createEnemyTime: number = 0
 
+  // a new level starts creating enemies from the beginning
+  static resetCreationState() {
+    Enemy.waveEnemies = 0
+    Enemy.allowCreateEnemies = true
+    Enemy.createEnemyTime = 0
+  }
+
   #maxHealth: number
   #isBoss: boolean
   #enemyAnimator: EnemyAnimator

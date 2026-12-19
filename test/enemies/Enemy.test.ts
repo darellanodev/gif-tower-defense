@@ -1,4 +1,5 @@
 import { describe, expect } from 'vitest'
+import { Enemy } from '../../src/enemies/Enemy'
 import { EnemyInstancesManager } from '../../src/enemies/EnemyInstancesManager'
 import { createBossEnemy, createNormalEnemy } from '../helpers/enemyCreator'
 
@@ -77,5 +78,19 @@ describe('maxHealth', () => {
 
     const expected = wave * 3 + waveEnemies * 2
     expect(result).toBe(expected)
+  })
+})
+
+describe('resetCreationState', () => {
+  test('after creating enemies, the counters start again and enemies can be created', () => {
+    Enemy.waveEnemies = 7
+    Enemy.createEnemyTime = 12
+    Enemy.allowCreateEnemies = false
+
+    Enemy.resetCreationState()
+
+    expect(Enemy.waveEnemies).toBe(0)
+    expect(Enemy.createEnemyTime).toBe(0)
+    expect(Enemy.allowCreateEnemies).toBe(true)
   })
 })

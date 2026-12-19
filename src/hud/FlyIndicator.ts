@@ -87,6 +87,10 @@ export class FlyIndicator extends Obj {
     this.position = { x: this.position.x, y: newY }
   }
 
+  static clearInstances() {
+    FlyIndicator.instances = []
+  }
+
   static removeDeadInstances() {
     FlyIndicator.instances = FlyIndicator.instances.filter(
       (flyIndicator) => flyIndicator.isAlive,

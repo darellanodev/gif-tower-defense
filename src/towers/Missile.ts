@@ -107,6 +107,10 @@ export class Missile extends Obj {
     })
   }
 
+  static clearInstances() {
+    Missile.instances = []
+  }
+
   static removeDeadInstances() {
     Missile.instances = Missile.instances.filter((missile) => missile.isAlive)
   }

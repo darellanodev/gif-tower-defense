@@ -33,6 +33,10 @@ export class ExplosionEnemy extends Explosion {
     })
   }
 
+  static clearInstances() {
+    ExplosionEnemy.instances = []
+  }
+
   static removeDeadInstances() {
     ExplosionEnemy.instances = ExplosionEnemy.instances.filter(
       (e) => e.particleSystem!.hasAnyAliveParticles,
