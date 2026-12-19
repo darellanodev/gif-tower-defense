@@ -26,6 +26,7 @@ Status legend: `[x]` done · `[ ]` pending.
 - [x] **0.11.0** — Bulk import of the legacy levels (+1226 levels, 1591 in total; the converter and `sortlevels` were fixed).
 - [x] **0.12.0** — Automatic deploy to GitHub Pages (GitHub Actions: tests + build + publish on every push to `main`).
 - [x] **0.12.2** — `Game.loadLevel` starts every level from scratch (money, lives, score, wave, enemy counters, tiles, missiles, explosions).
+- [x] **0.12.3** — Fix: the test that compares `AllLevels.ts` with what `sortlevels` writes ignores the line endings (it failed in GitHub Actions, where the checkout is LF).
 
 ---
 

@@ -50,9 +50,13 @@ describe('formatAllLevelsFile', () => {
     expect(result.indexOf('id: 7,')).toBeLessThan(result.indexOf('id: 3,'))
   })
 
-  test('the file of the levels of the game is exactly what the sort levels utility writes', () => {
+  test('the file of the levels of the game is exactly what the sort levels utility writes (ignoring the line endings)', () => {
     const file = fs.readFileSync('./src/levels/levelsData/AllLevels.ts', 'utf8')
 
-    expect(formatAllLevelsFile(AllLevels.data)).toBe(file)
+    // the line endings of a checkout depend on the git configuration of each
+    // machine (CRLF on Windows, LF in GitHub Actions): only the content matters
+    const withLf = (text: string) => text.replace(/\r\n/g, '\n')
+
+    expect(withLf(formatAllLevelsFile(AllLevels.data))).toBe(withLf(file))
   })
 })
