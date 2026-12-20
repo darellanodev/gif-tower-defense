@@ -1,6 +1,5 @@
 import { TileOrange } from '../TileOrange'
 import { Image } from 'p5'
-import { Player } from '../../../player/Player'
 import { TowerGreenCreator } from '../../../towers/creators/TowerGreenCreator'
 import { TowerRedCreator } from '../../../towers/creators/TowerRedCreator'
 import { TowerYellowCreator } from '../../../towers/creators/TowerYellowCreator'
@@ -13,7 +12,6 @@ import { Position } from '../../../types/position'
 export class TileOrangeCreator extends TileCreator {
   static #instance: TileOrangeCreator | null = null
   #orangeImage: Image | null = null
-  #player: Player
 
   #towerGreenCreator: TowerGreenCreator
   #towerRedCreator: TowerRedCreator
@@ -21,7 +19,6 @@ export class TileOrangeCreator extends TileCreator {
 
   static getInstance(
     mapImages: Image[],
-    player: Player,
     towerGreenCreator: TowerGreenCreator,
     towerRedCreator: TowerRedCreator,
     towerYellowCreator: TowerYellowCreator,
@@ -29,7 +26,6 @@ export class TileOrangeCreator extends TileCreator {
     if (TileOrangeCreator.#instance === null) {
       TileOrangeCreator.#instance = new TileOrangeCreator(
         mapImages,
-        player,
         towerGreenCreator,
         towerRedCreator,
         towerYellowCreator,
@@ -40,7 +36,6 @@ export class TileOrangeCreator extends TileCreator {
 
   constructor(
     mapImages: Image[],
-    player: Player,
     towerGreenCreator: TowerGreenCreator,
     towerRedCreator: TowerRedCreator,
     towerYellowCreator: TowerYellowCreator,
@@ -52,7 +47,6 @@ export class TileOrangeCreator extends TileCreator {
       )
     }
 
-    this.#player = player
     if (!TestFlags.disableImageLoading) {
       this.#orangeImage = mapImages[0]
     }
@@ -74,7 +68,6 @@ export class TileOrangeCreator extends TileCreator {
       new TileOrange(
         this.#orangeImage,
         { x: posX, y: posY },
-        this.#player,
         this.#towerGreenCreator,
         this.#towerRedCreator,
         this.#towerYellowCreator,

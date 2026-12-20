@@ -38,7 +38,7 @@ Run the command `pnpm install`
 ## Code quality
 
 - `pnpm run typecheck` checks the types of the source code and of the tests (`pnpm run build` does it too).
-- `pnpm run lint` runs ESLint (the warnings are known technical debt, see `docs/code-review-0.12.0.md`; `pnpm run lint:strict` fails on them).
+- `pnpm run lint` runs ESLint; it fails on any error or warning.
 - `pnpm run format` formats the code with Prettier and `pnpm run format:check` only checks it.
 - All the files use LF line endings on every operating system (`.gitattributes`, `.editorconfig`).
 

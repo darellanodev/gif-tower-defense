@@ -52,7 +52,7 @@ export class TileStartCreator extends TileCreator {
   }
 
   #instanceStartTile(tilesManager: TilesManager, posX: number, posY: number) {
-    let startImage = this.#getStartImage()
+    const startImage = this.#getStartImage()
     tilesManager.tileStart = new TileStart(
       startImage,
       { x: posX, y: posY },

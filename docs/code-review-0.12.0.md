@@ -33,12 +33,12 @@ Reference numbers (version 0.12.0): about 11.5 k lines of TypeScript in `src/` w
 | CR-05 | Medium | S | Tests are not type-checked; their types come from Jest *(fixed in 0.14.0)* |
 | CR-06 | Low | S | Leftovers of Jest, Parcel and React *(fixed in 0.14.0)* |
 | CR-07 | Low | S | `package.json`: undeclared `jsdom`, missing `packageManager` / `private` *(fixed in 0.14.0)* |
-| CR-08 | Low | S–M | Stricter `tsc` flags would find 9 unused declarations |
+| CR-08 | Low | S–M | Stricter `tsc` flags would find 9 unused declarations *(unused code fixed in 0.15.0)* |
 | CR-09 | Medium | S | CI only deploys; no checks on pull requests *(fixed in 0.14.0)* |
 | CR-10 | High | L | Global mutable state: 26 singletons, 241 `P5.p5` accesses, static instance lists |
 | CR-11 | Medium | M | Wiring and event dispatch: order-dependent setup, 11-parameter constructors, duplicated `switch` |
 | CR-12 | Low | M | Responsibility leaks (input class that draws, static buttons) |
-| CR-13 | Medium | M | Type safety holes: 11 `any`, about 35 non-null assertions, loose equality |
+| CR-13 | Medium | M | Type safety holes: 11 `any`, about 35 non-null assertions, loose equality *(`any` and `==` fixed in 0.15.0)* |
 | CR-14 | Low | S | Naming inconsistencies and magic values |
 | CR-15 | Medium | M–L | Coverage is 0 % exactly where the bugs of CR-02 live (`Game`, `Controls`, menus, `index`) |
 | CR-16 | Low | S | Every test file pays for a `jsdom` environment |
@@ -115,6 +115,8 @@ Effort: S = hours, M = a day or two, L = several days or a staged refactor.
 
 #### CR-08 — Stricter compiler flags *(optional)* (Low, S–M)
 
+**Status (0.15.0):** the unused declarations were removed (or prefixed with `_` when they are parameters of a method that child classes override) and ESLint now rejects new ones, so the `noUnusedLocals` flag is not needed. `noUncheckedIndexedAccess` and the `target` remain as described.
+
 - `--noUnusedLocals --noUnusedParameters` finds **9 errors**, for example `#isGameModeTesting` in `hud/HudSystem.ts:38`, `#player` in `levels/tiles/TileOrange.ts:18`, three parameters in `levels/tiles/creators/TileCreator.ts:29` and `#buttonsMiniMapsCreator` in `menus/MenuMain.ts:25`. Each is dead code or a signal of a missing feature.
 - `--noUncheckedIndexedAccess` finds 67 errors. It is noisy for tile-grid code; treat it as optional and enable it only per area if wanted.
 - `target: "es6"` with `#private` fields and `lib: es2022` looks inconsistent, but **do not change the target without checking**: Vite reads it to decide `useDefineForClassFields` (off for targets older than ES2022, on from ES2022), and flipping it changes how class fields are initialised at runtime. If the target is ever raised, set `useDefineForClassFields: false` explicitly or test the game in the browser. It was left unchanged in 0.14.0.
@@ -160,6 +162,8 @@ Effort: S = hours, M = a day or two, L = several days or a staged refactor.
 ### 2.4 Type safety and code style
 
 #### CR-13 — Holes in the type system (Medium, M)
+
+**Status (0.15.0):** no `any` is left (the count was 21, not 11, because ESLint also counts the tests) and every `==` is `===`; ESLint rejects both from now on. Still open: the non-null assertions (`!`) and the symbols typed as plain `string`.
 
 - **11 `any`:**
   - `index.ts:36` — `(e: any)` and `<any>document.getElementsByClassName(...)`. Use `MouseEvent` and iterate the `HTMLCollectionOf<Element>`.

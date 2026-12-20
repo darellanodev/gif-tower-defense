@@ -22,7 +22,6 @@ describe('isInside', () => {
     const orangeTile = new TileOrange(
       img,
       position,
-      player,
       towerGreenCreator,
       towerRedCreator,
       towerYellowCreator,
@@ -42,7 +41,6 @@ describe('isInside', () => {
     const orangeTile = new TileOrange(
       img,
       position,
-      player,
       towerGreenCreator,
       towerRedCreator,
       towerYellowCreator,
@@ -59,7 +57,7 @@ test('hasTower, after buy a tower, return true', () => {
   const money = 100
   const wallet = Wallet.getInstance(MODE.NORMAL, money)
   const orangeTile = instantiateOrangeTile()
-  const tower = buyGreenTower(orangeTile, wallet)
+  buyGreenTower(orangeTile, wallet)
 
   expect(orangeTile.hasTower()).toBeTruthy()
 })

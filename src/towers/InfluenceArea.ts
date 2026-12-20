@@ -2,7 +2,7 @@ import { Position } from '../types/position'
 import { COLOR, INFLUENCE_AREA_ALPHA } from '../constants/color'
 import { TILE_SIZE } from '../constants/tile'
 import { P5 } from '../utils/P5'
-import { TowerId } from '../types/towerType'
+import { TowerId, TowerType } from '../types/towerType'
 import {
   TOWER_CREATION_OFFSET,
   TOWER_GREEN_UPGRADE,
@@ -83,19 +83,19 @@ export class InfluenceArea {
     this.#setGrayInfluenceAreaColor()
   }
 
-  drawTowerInfluenceArea(tower: any, canUpgrade: boolean) {
+  drawTowerInfluenceArea(tower: TowerType, canUpgrade: boolean) {
     this.#getUpgradeInfluenceAreaColor(tower, canUpgrade)
     this.#drawCircle(this.#getInfluenceAreaPosition(tower), tower.influenceArea)
   }
 
-  #getInfluenceAreaPosition(tower: any) {
+  #getInfluenceAreaPosition(tower: TowerType) {
     return {
       x: tower.position.x + TOWER_CREATION_OFFSET.X,
       y: tower.position.y + TOWER_CREATION_OFFSET.Y,
     }
   }
 
-  #getUpgradeInfluenceAreaColor(tower: any, canUpgrade: boolean) {
+  #getUpgradeInfluenceAreaColor(tower: TowerType, canUpgrade: boolean) {
     if (canUpgrade) {
       this.#setInfluenceAreaColor(tower.type)
       return

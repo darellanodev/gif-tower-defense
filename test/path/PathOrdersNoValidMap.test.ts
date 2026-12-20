@@ -9,7 +9,6 @@ test('length orders of makeOrders, when map is invalid, returns zero', () => {
 
   const path = getPathFromMap(noValidMap)
   path.makeOrders()
-  const orders = path.orders
   const result = path.endReached
 
   expect(result).toBeFalsy()

@@ -208,7 +208,7 @@ export class PathMovement {
   }
 
   get endReached() {
-    return this.#indexOrder == this.#orders.length
+    return this.#indexOrder === this.#orders.length
   }
 
   get isAlive() {

@@ -116,7 +116,7 @@ export class Missile extends Obj {
   }
 
   get isAlive() {
-    return this.#status == MISSILE_STATUS.ALIVE
+    return this.#status === MISSILE_STATUS.ALIVE
   }
 
   draw() {

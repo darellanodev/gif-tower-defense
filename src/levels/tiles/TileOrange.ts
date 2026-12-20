@@ -6,7 +6,6 @@ import { TileCrystal } from './TileCrystal'
 import { TILE_SIZE } from '../../constants/tile'
 import { P5 } from '../../utils/P5'
 import { Obj } from '../../Obj'
-import { Player } from '../../player/Player'
 import { TowerGreenCreator } from '../../towers/creators/TowerGreenCreator'
 import { TowerRedCreator } from '../../towers/creators/TowerRedCreator'
 import { TowerYellowCreator } from '../../towers/creators/TowerYellowCreator'
@@ -15,7 +14,6 @@ import { TOWER_ID } from '../../constants/tower'
 export class TileOrange extends Obj {
   #img: Image | null
   #tower: TowerType | null = null
-  #player: Player
 
   #towerGreenCreator: TowerGreenCreator
   #towerRedCreator: TowerRedCreator
@@ -24,14 +22,12 @@ export class TileOrange extends Obj {
   constructor(
     img: Image | null,
     position: Position,
-    player: Player,
     towerGreenCreator: TowerGreenCreator,
     towerRedCreator: TowerRedCreator,
     towerYellowCreator: TowerYellowCreator,
   ) {
     super(position)
     this.#img = img
-    this.#player = player
     this.#towerGreenCreator = towerGreenCreator
     this.#towerRedCreator = towerRedCreator
     this.#towerYellowCreator = towerYellowCreator

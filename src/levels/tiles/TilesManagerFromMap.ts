@@ -27,7 +27,6 @@ export const createTilesManagerFromMap = (
 
   const tileOrangeCreator = TileOrangeCreator.getInstance(
     Images.tileImages,
-    player,
     TowerGreenCreator.getInstance(Images.greenTowerImages),
     TowerRedCreator.getInstance(Images.redTowerImages),
     TowerYellowCreator.getInstance(Images.yellowTowerImages, player),

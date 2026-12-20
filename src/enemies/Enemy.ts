@@ -77,11 +77,11 @@ export class Enemy extends Obj {
   }
 
   get isDead() {
-    return this.#status == ENEMY_STATUS.DEAD
+    return this.#status === ENEMY_STATUS.DEAD
   }
 
   get isAlive() {
-    return this.#status == ENEMY_STATUS.ALIVE
+    return this.#status === ENEMY_STATUS.ALIVE
   }
 
   get isWinner() {

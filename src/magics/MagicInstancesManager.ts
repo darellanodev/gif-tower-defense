@@ -2,7 +2,7 @@ import { InstancesManager } from '../InstancesManager'
 import { EnemyInstancesManager } from '../enemies/EnemyInstancesManager'
 import { MagicsType } from '../types/magicsType'
 
-export class MagicInstancesManager extends InstancesManager {
+export class MagicInstancesManager extends InstancesManager<MagicsType> {
   #enemyInstancesManager: EnemyInstancesManager
 
   constructor(enemyInstancesManager: EnemyInstancesManager) {

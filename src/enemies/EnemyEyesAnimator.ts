@@ -37,7 +37,7 @@ export class EnemyAnimator {
   }
 
   #hasEyesOpen() {
-    return this.#imgIndex != ENEMY_EYES_IMAGE.CLOSED
+    return this.#imgIndex !== ENEMY_EYES_IMAGE.CLOSED
   }
 
   #moveEyesInSequence() {
@@ -55,7 +55,7 @@ export class EnemyAnimator {
   }
 
   #resetEyesSequenceWhenTimeReached() {
-    if (this.#indexEyesSequence == this.#eyesSequence.length) {
+    if (this.#indexEyesSequence === this.#eyesSequence.length) {
       this.#indexEyesSequence = 0
     }
   }

@@ -21,21 +21,17 @@ export default defineConfig([
 
   {
     rules: {
-      // Technical debt found in docs/code-review-0.12.0.md (CR-08, CR-13).
-      // They are warnings so the lint passes today, but no new one should be
-      // added: `pnpm run lint:strict` fails on any warning
-      '@typescript-eslint/no-explicit-any': 'warn',
+      // a name that starts with _ is unused on purpose (for example the
+      // parameters of a method that the child classes override)
       '@typescript-eslint/no-unused-vars': [
-        'warn',
+        'error',
         {
           argsIgnorePattern: '^_',
           varsIgnorePattern: '^_',
           caughtErrorsIgnorePattern: '^_',
         },
       ],
-      'no-unused-private-class-members': 'warn',
-      'prefer-const': 'warn',
-      eqeqeq: ['warn', 'always'],
+      eqeqeq: ['error', 'always'],
     },
   },
 

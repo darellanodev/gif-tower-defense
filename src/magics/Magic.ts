@@ -18,6 +18,6 @@ export class Magic extends Obj {
   }
 
   get isAlive() {
-    return this.status == MAGIC_STATUS.ALIVE
+    return this.status === MAGIC_STATUS.ALIVE
   }
 }

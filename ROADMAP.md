@@ -27,6 +27,7 @@ Status legend: `[x]` done · `[ ]` pending.
 - [x] **0.12.0** — Automatic deploy to GitHub Pages (GitHub Actions: tests + build + publish on every push to `main`).
 - [x] **0.12.2** — `Game.loadLevel` starts every level from scratch (money, lives, score, wave, enemy counters, tiles, missiles, explosions).
 - [x] **0.12.3** — Fix: the test that compares `AllLevels.ts` with what `sortlevels` writes ignores the line endings (it failed in GitHub Actions, where the checkout is LF).
+- [x] **0.15.0** — ESLint debt paid: 49 warnings fixed, `lint` fails on any warning (no `any`, `===`, `const`, no unused code).
 - [x] **0.14.0** — Safety net and cleanup: the tests are type-checked, `build` no longer emits JavaScript, Jest and React leftovers removed, `package.json` completed, and a CI workflow for pull requests that the deploy reuses.
 - [x] **0.13.1** — Fix: `lint` and `format:check` only look at the folders of the project (`src`, `test`, `.github` and the root config files); `graphify-out/` and `.opencode/` broke the CI of 0.13.0.
 - [x] **0.13.0** — Code quality tooling: LF line endings everywhere, working ESLint 10 and Prettier configuration, `lint` / `format` scripts, and both checks in the CI.
@@ -205,6 +206,15 @@ Each iteration in this phase follows the same recipe: new symbol in `constants/t
 - **`package.json`:** `private`, `packageManager` (`pnpm@10.34.10`), `engines` (`node >=22`), `description`, no wrong `main`; `jsdom` is declared (version 31, all tests pass) and `p5` is a runtime `dependency` (kept at 1.10.0).
 - **CI:** `.github/workflows/ci.yml` (lint, format, type check, tests, build) runs on every pull request and by hand; `deploy-pages.yml` calls it as its first job, then builds and deploys. `timeout-minutes` on every job; the pnpm version is read from `packageManager`.
 - **Not done:** Dependabot (optional), and the 49 ESLint warnings (next step).
+
+#### [x] 0.15.0 — ESLint debt paid
+- **Result:** `pnpm run lint` has 0 errors and 0 warnings and now fails on any (`--max-warnings 0`); the rules that were warnings are errors, and `lint:strict` is gone (it is just `lint`).
+- **`==` → `===` (12):** every one compared numbers with numbers (states, indexes, ids) or strings with strings, so the result does not change.
+- **`any` (21 → 0):** `InstancesManager` is generic (`InstancesManager<Enemy>`, `InstancesManager<MagicsType>`); `Resources` uses `Image[]`; `InfluenceArea` takes a `TowerType`; the enemy target of `Tower` is `Enemy | null`; `index.ts` uses `querySelectorAll<HTMLElement>(...).forEach` (the `any` was only there because the `lib` has no `dom.iterable`); the test helpers use a typed `nullImages(count)` for the images that the tests do not load.
+- **Unused code removed:** the field `#isGameModeTesting` of `HudSystem` and `#buttonsMiniMapsCreator` of `MenuMain` (the constructor parameters are still used), and the `player` that `TileOrange` received, stored and never read, together with the same parameter of `TileOrangeCreator` and of its callers (`TileSystem`, `TilesManagerFromMap` and the test helpers). Unused parameters of the template methods that child classes override (`TileCreator.processRow`, `Tower.getCostWhenUpgradeLevelIs`, `Tower.isDistanceIntoInfluenceArea`) start with `_`.
+- **`let` → `const` (4)**, including `_p5` in `index.ts`: it is only read inside an event handler that runs long after it is created.
+- **Check by hand once in the browser:** the right click on the canvas (it must not open the browser menu) and that the game starts; `index.ts` cannot be run by the tests.
+- **Not done:** the ~35 non-null assertions (`!`) and the other items of CR-13, and the `noUnused*` compiler flags (ESLint already covers them).
 
 #### [ ] Scalable level menu and lazy level data (M)
 - **Why:** the survival menu pages at 15 mini-maps per page (`LevelsDataProvider`, 107 pages now) and all the levels are in the main bundle.

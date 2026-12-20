@@ -1,3 +1,4 @@
+import { Image } from 'p5'
 import { TOTAL_ENEMIES } from '../constants/enemy'
 import { TOWER_UPGRADE } from '../constants/tower'
 import { ArrayRange } from '../utils/ArrayRange'
@@ -5,7 +6,7 @@ import { P5 } from '../utils/P5'
 
 export class Resources {
   static enemies() {
-    const enemiesImages: any[] = []
+    const enemiesImages: Image[] = []
     const countEnemiesAndBoss = TOTAL_ENEMIES + 1
     ArrayRange.get(1, countEnemiesAndBoss).forEach((v) => {
       enemiesImages.push(P5.p5.loadImage('img/enemies/' + v + '_center.png'))
@@ -17,7 +18,7 @@ export class Resources {
   }
 
   static greenTower() {
-    const greenTowerImages: any[] = []
+    const greenTowerImages: Image[] = []
     ArrayRange.get(0, TOWER_UPGRADE.MAX_LEVEL).forEach((v) => {
       greenTowerImages.push(
         P5.p5.loadImage('img/towers/green_tower_upgrade_' + v + '.png'),
@@ -27,7 +28,7 @@ export class Resources {
   }
 
   static redTower() {
-    const redTowerImages: any[] = []
+    const redTowerImages: Image[] = []
     ArrayRange.get(0, TOWER_UPGRADE.MAX_LEVEL).forEach((v) => {
       redTowerImages.push(
         P5.p5.loadImage('img/towers/red_tower_upgrade_' + v + '.png'),
@@ -37,7 +38,7 @@ export class Resources {
   }
 
   static yellowTower() {
-    const yellowTowerImages: any[] = []
+    const yellowTowerImages: Image[] = []
     ArrayRange.get(0, TOWER_UPGRADE.MAX_LEVEL).forEach((v) => {
       yellowTowerImages.push(
         P5.p5.loadImage('img/towers/yellow_tower_upgrade_' + v + '.png'),

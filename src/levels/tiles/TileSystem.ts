@@ -43,7 +43,6 @@ export class TileSystem {
     // create orange tiles
     this.#tileOrangeCreator = TileOrangeCreator.getInstance(
       Images.tileImages,
-      this.#player,
       towerGreenCreator,
       towerRedCreator,
       towerYellowCreator,

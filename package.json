@@ -1,6 +1,6 @@
 {
   "name": "gif-tower-defense",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Gif Tower Defense: a tower defense game made with p5.js and TypeScript (rewrite of the 2012 original)",
   "private": true,
   "type": "module",
@@ -16,8 +16,7 @@
     "test": "vitest --run",
     "test:watch": "vitest --watch",
     "test:coverage": "vitest run --coverage",
-    "lint": "eslint src test \"*.{js,ts}\"",
-    "lint:strict": "eslint src test \"*.{js,ts}\" --max-warnings 0",
+    "lint": "eslint src test \"*.{js,ts}\" --max-warnings 0",
     "format": "prettier --write src test .github \"*.{js,ts,json,yaml}\"",
     "format:check": "prettier --check src test .github \"*.{js,ts,json,yaml}\"",
     "oldlevelsconverter": "tsx ./src/oldLevelsConverter.ts",

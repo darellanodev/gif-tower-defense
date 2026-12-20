@@ -47,7 +47,7 @@ describe('set initialMoney', () => {
     const money = -150
 
     expect(() => {
-      const wallet = Wallet.getInstance(MODE.NORMAL, money)
+      Wallet.getInstance(MODE.NORMAL, money)
     }).toThrow('Money must be a positive number')
   })
   test('when game mode is GAME_TESTING_MODE if we set the initial money to 150, money still sets to MONEY_IN_TESTING_MODE', () => {

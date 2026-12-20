@@ -1,5 +1,11 @@
-export class InstancesManager {
-  instances: any[]
+// what every managed instance must offer
+interface Instance {
+  isAlive: boolean
+  draw(): void
+}
+
+export class InstancesManager<T extends Instance> {
+  instances: T[]
   constructor() {
     this.instances = []
   }

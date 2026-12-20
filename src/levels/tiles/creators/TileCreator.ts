@@ -26,7 +26,7 @@ export class TileCreator {
     })
   }
 
-  processRow(tilesManager: TilesManager, rowSymbols: string, row: number) {
+  processRow(_tilesManager: TilesManager, _rowSymbols: string, _row: number) {
     //To implement in child classes
   }
 }

@@ -28,7 +28,7 @@ export class LevelsDataProvider {
   }
 
   getById(id: number): MapDataType {
-    const result = this.#levels.find((level: MapDataType) => level.id == id)
+    const result = this.#levels.find((level: MapDataType) => level.id === id)
     if (result === undefined) {
       throw new Error('level is undefined')
     }

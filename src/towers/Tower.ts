@@ -65,7 +65,7 @@ export class Tower extends Obj {
     return this.upgradeLevel === TOWER_UPGRADE.MAX_LEVEL
   }
 
-  getCostWhenUpgradeLevelIs(selectedUpgradeLevel: number): number {
+  getCostWhenUpgradeLevelIs(_selectedUpgradeLevel: number): number {
     // To implement in child export classes
     return 0
   }
@@ -81,7 +81,7 @@ export class Tower extends Obj {
     return this.getCostWhenUpgradeLevelIs(this.upgradeLevel + 1)
   }
 
-  isDistanceIntoInfluenceArea(minDistance: number): boolean | null {
+  isDistanceIntoInfluenceArea(_minDistance: number): boolean | null {
     // to implement in child export classes
     return null
   }
@@ -99,7 +99,7 @@ export class Tower extends Obj {
   // the crystals are ignored by default: only the green towers shoot them
   selectTarget(enemies: Enemy[], _crystals: TileCrystal[] = []) {
     let minDistance = 99999
-    let enemyTarget = null
+    let enemyTarget: Enemy | null = null
 
     for (const enemy of enemies) {
       if (enemy.isAbducted) {
@@ -114,7 +114,10 @@ export class Tower extends Obj {
     this.#setEnemyTargetDependingInfluenceArea(enemyTarget, minDistance)
   }
 
-  #setEnemyTargetDependingInfluenceArea(enemyTarget: any, minDistance: number) {
+  #setEnemyTargetDependingInfluenceArea(
+    enemyTarget: Enemy | null,
+    minDistance: number,
+  ) {
     if (this.isDistanceIntoInfluenceArea(minDistance)) {
       this.enemyTarget = enemyTarget
       this.distanceToEnemyTarget = minDistance

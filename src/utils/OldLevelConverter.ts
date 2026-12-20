@@ -250,7 +250,7 @@ export class OldLevelConverter {
       !this.canBeConverted(Config.availableTiles) ||
       !this.hasValidMap() ||
       this.existsLevelId(AllLevels.data, this.#oldLevelData) ||
-      (limit != 0 && totalProcessed >= limit) ||
+      (limit !== 0 && totalProcessed >= limit) ||
       knownMapKeys.has(this.mapKey) ||
       !this.reachesEnd()
     )

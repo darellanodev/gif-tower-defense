@@ -26,7 +26,6 @@ export const getTileOrangeCreator = () => {
 
   return TileOrangeCreator.getInstance(
     images,
-    player,
     towerGreenCreator,
     towerRedCreator,
     towerYellowCreator,

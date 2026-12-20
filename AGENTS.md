@@ -20,8 +20,7 @@ Tower defense game built with **TypeScript + p5.js**.
 | `pnpm run test`               | Run all tests once            |
 | `pnpm run test:watch`         | Run tests in watch mode       |
 | `pnpm run test:coverage`      | Run tests with V8 coverage    |
-| `pnpm run lint`               | ESLint (errors fail, warnings are known debt) |
-| `pnpm run lint:strict`        | ESLint, any warning fails (the goal once the debt is paid) |
+| `pnpm run lint`               | ESLint (any error or warning fails) |
 | `pnpm run format`             | Prettier, write the changes   |
 | `pnpm run format:check`       | Prettier, only check (what the CI runs) |
 | `pnpm run sortlevels`         | Sort AllLevels.ts by ID (writes `AllLevelsSorted.ts`, same format) |
@@ -39,7 +38,7 @@ Tower defense game built with **TypeScript + p5.js**.
 - **No semicolons**, single quotes, trailing commas everywhere (Prettier: `.prettierrc.json`). Run `pnpm run format` before delivering
 - **Line endings: LF in every file** (`.gitattributes`, `.editorconfig` and Prettier `endOfLine`). Never write `\r\n` in generated files
 - **Lint and format scope:** `pnpm run lint` and `pnpm run format[:check]` only look at `src/`, `test/`, `.github/` and the config files of the root, so a folder created by a tool (`.opencode/`, `graphify-out/`...) cannot break the CI. If a new source folder is created (for example `tools/`), add it to those scripts in `package.json`
-- **ESLint** (`eslint.config.js`): errors must be zero. The warnings that exist (`any`, unused variables, `==`, `let` that could be `const`) are the debt listed in `docs/code-review-0.12.0.md`: do not add new ones, and remove the ones of the code you touch
+- **ESLint** (`eslint.config.js`): zero errors and zero warnings, the CI fails otherwise. No `any` (use a real type or `unknown`), `===` always, `const` unless the variable is reassigned, no unused variables or private members (a name that starts with `_` is unused on purpose, for example the parameters of a method that child classes override)
 - **Classes**: PascalCase. Methods/properties: camelCase. Constants: UPPER_SNAKE
 - **Private fields**: Use ECMAScript `#field` syntax (not TS `private` keyword)
 - **Types**: Interfaces for data shapes, `as const` for constant objects, type unions for enums (`TowerType`, `MagicsType`)

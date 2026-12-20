@@ -40,7 +40,7 @@ export class FlyIndicator extends Obj {
   }
 
   #setTextStyle() {
-    if (this.#text.charAt(0) == '-') {
+    if (this.#text.charAt(0) === '-') {
       this.#textProperties.setForBuyingFlyIndicator()
       return
     }

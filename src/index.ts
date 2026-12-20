@@ -13,7 +13,6 @@ import { NewsData } from './menus/news/NewsData'
 import { Config } from './Config'
 import { Editor } from './editor/Editor'
 import { CANVAS_SIZE } from './constants/canvas'
-let _p5: p5
 let game: Game
 let menuMain: MenuMain
 let menuSurvival: MenuSurvival
@@ -32,15 +31,15 @@ window.addEventListener('load', () => {
 })
 
 function disableContextualMenu() {
-  for (let element of <any>document.getElementsByClassName('p5Canvas')) {
-    element.addEventListener('contextmenu', (e: any) => {
+  document.querySelectorAll<HTMLElement>('.p5Canvas').forEach((element) => {
+    element.addEventListener('contextmenu', (e) => {
       e.preventDefault()
       _p5.mouseClicked()
     })
-  }
+  })
 }
 
-_p5 = new p5((p: p5) => {
+const _p5 = new p5((p: p5) => {
   p.preload = function () {
     P5.init(p)
     Images.loadAll()

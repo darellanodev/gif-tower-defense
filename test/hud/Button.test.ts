@@ -2,17 +2,17 @@ import { expect } from 'vitest'
 import { Button } from '../../src/hud/buttons/Button'
 import { Position } from '../../src/types/position'
 import { Size } from '../../src/types/size'
-import { images } from '../helpers/imagesResources'
+import { images, nullImages } from '../helpers/imagesResources'
 import { BUTTON_INDEX_IMAGE } from '../../src/constants/button'
 
 const buttonPosition: Position = { x: 100, y: 100 }
 const buttonSize: Size = { w: 50, h: 50 }
 const button = new Button(buttonPosition, buttonSize, images)
 
-const fourImages: any[] = [null, null, null, null]
+const fourImages = nullImages(4)
 const buttonFourImages = new Button(buttonPosition, buttonSize, fourImages)
 
-const sixImages: any[] = [null, null, null, null, null, null]
+const sixImages = nullImages(6)
 const buttonSixImages = new Button(buttonPosition, buttonSize, sixImages)
 
 beforeEach(() => {

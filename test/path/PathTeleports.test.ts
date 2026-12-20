@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect } from 'vitest'
 import { DIRECTION } from '../../src/constants/direction'
-import { ENEMY_TELEPORT } from '../../src/constants/enemy'
 import { TILE_CREATION_MARGIN_TOP, TILE_SIZE } from '../../src/constants/tile'
 import { Path } from '../../src/levels/path/Path'
 import { MapDataType } from '../../src/types/mapDataType'

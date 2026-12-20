@@ -30,7 +30,7 @@ export class ParticleSystem {
 
   run() {
     for (let i = this.#particles.length - 1; i >= 0; i--) {
-      let p = this.#particles[i]
+      const p = this.#particles[i]
       p.run()
       if (p.dead) {
         this.#particles.splice(i, 1)

@@ -35,7 +35,6 @@ export class HudSystem {
   #controls: Controls | null
   #stateManager: StateManager
   #wallet: Wallet
-  #isGameModeTesting: boolean
 
   constructor(
     player: Player,
@@ -49,7 +48,6 @@ export class HudSystem {
     this.#buttonPause = buttonPause
     this.#wallet = wallet
     this.#stateManager = stateManager
-    this.#isGameModeTesting = isGameModeTesting
 
     this.#controls = null
 

@@ -28,7 +28,7 @@ export class NewsDataProvider {
   }
 
   getById(id: number): NewsDataType {
-    const result = this.#news.find((item: NewsDataType) => item.id == id)
+    const result = this.#news.find((item: NewsDataType) => item.id === id)
     if (result === undefined) {
       throw new Error('news item is undefined')
     }

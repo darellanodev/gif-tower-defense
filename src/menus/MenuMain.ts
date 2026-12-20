@@ -22,7 +22,6 @@ export class MenuMain {
   #btnSurvival: Button
   #btnEditor: Button
   #btnTodays: Button
-  #buttonsMiniMapsCreator: ButtonsMiniMapsCreator
   #game: Game
   #todayEnemies: TodayEnemies | null = null
   #actualNewsItem: string
@@ -40,7 +39,6 @@ export class MenuMain {
       )
     }
     this.#stateManager = stateManager
-    this.#buttonsMiniMapsCreator = buttonsMiniMapsCreator
     this.#game = game
     this.#actualNewsItem = newsDataProvider.last.content
 

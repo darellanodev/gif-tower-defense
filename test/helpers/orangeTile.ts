@@ -15,7 +15,6 @@ export const instantiateOrangeTile = () => {
   return new TileOrange(
     img,
     OrangeTilePosition,
-    player,
     towerGreenCreator,
     towerRedCreator,
     towerYellowCreator,

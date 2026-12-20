@@ -108,7 +108,7 @@ export class HudButtonsTowers {
 
     this.#textProperties.setForHudData()
 
-    if (HudPanel.mode != PANEL_STATE.UPGRADING_MAX) {
+    if (HudPanel.mode !== PANEL_STATE.UPGRADING_MAX) {
       this.#drawUpgradeCost()
     }
     this.#drawSellProfit()

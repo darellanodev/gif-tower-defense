@@ -1,7 +1,7 @@
 import { InstancesManager } from '../InstancesManager'
 import { Enemy } from './Enemy'
 
-export class EnemyInstancesManager extends InstancesManager {
+export class EnemyInstancesManager extends InstancesManager<Enemy> {
   #lastId: number = 0
 
   add(instance: Enemy) {
