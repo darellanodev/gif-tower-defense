@@ -29,12 +29,12 @@ Reference numbers (version 0.12.0): about 11.5 k lines of TypeScript in `src/` w
 | CR-01 | High | S | The published build runs in `TESTING` mode (999999 money) |
 | CR-02 | High | S–M | Per-level state is not reset: money, lives, score and wave leak between levels *(fixed in 0.12.2)* |
 | CR-03 | Medium | S | ESLint is installed but not configured; Prettier fails on 268 files *(fixed in 0.13.0)* |
-| CR-04 | Medium | S | `build` runs `tsc` without `--noEmit`, writing into `dist/` |
-| CR-05 | Medium | S | Tests are not type-checked (2 existing errors); types come from Jest |
-| CR-06 | Low | S | Leftovers of Jest, Parcel and React |
-| CR-07 | Low | S | `package.json`: undeclared `jsdom`, missing `packageManager` / `private` |
+| CR-04 | Medium | S | `build` runs `tsc` without `--noEmit`, writing into `dist/` *(fixed in 0.14.0)* |
+| CR-05 | Medium | S | Tests are not type-checked; their types come from Jest *(fixed in 0.14.0)* |
+| CR-06 | Low | S | Leftovers of Jest, Parcel and React *(fixed in 0.14.0)* |
+| CR-07 | Low | S | `package.json`: undeclared `jsdom`, missing `packageManager` / `private` *(fixed in 0.14.0)* |
 | CR-08 | Low | S–M | Stricter `tsc` flags would find 9 unused declarations |
-| CR-09 | Medium | S | CI only deploys; no checks on pull requests |
+| CR-09 | Medium | S | CI only deploys; no checks on pull requests *(fixed in 0.14.0)* |
 | CR-10 | High | L | Global mutable state: 26 singletons, 241 `P5.p5` accesses, static instance lists |
 | CR-11 | Medium | M | Wiring and event dispatch: order-dependent setup, 11-parameter constructors, duplicated `switch` |
 | CR-12 | Low | M | Responsibility leaks (input class that draws, static buttons) |
@@ -81,11 +81,15 @@ Effort: S = hours, M = a day or two, L = several days or a staged refactor.
 
 #### CR-04 — `build` emits JavaScript into `dist/` *(inferred)* (Medium, S)
 
+**Status: fixed in 0.14.0:** `tsconfig.json` has `noEmit: true` and `moduleResolution: "bundler"`, and `build` is `pnpm run typecheck && vite build` (`typecheck` is `tsc --noEmit`). The original finding follows.
+
 - **Evidence:** `"build": "tsc && vite build"`, and `tsconfig.json` has `outDir: "dist"` and no `noEmit`. `tsc` therefore writes JavaScript into `dist/` (including the Node-only converter scripts) and Vite then empties that folder.
 - **Why it matters:** it works only because Vite wipes the folder by default. It wastes time, and if `emptyOutDir` is ever turned off, stale `tsc` output would be published.
 - **Recommendation:** `"build": "tsc --noEmit && vite build"`, and set `"noEmit": true` in `tsconfig.json`. At the same time change `moduleResolution` from `node` to `bundler`, which is what Vite uses.
 
 #### CR-05 — Tests are outside type checking (Medium, S)
+
+**Status: fixed in 0.14.0:** `tsconfig.json` now includes `test/**/*.ts` with `types: ["vitest/globals", "node"]`, so `typecheck`, `build` and the CI check the tests too (a type error in a test fails the build). `@types/jest` was removed. **Two corrections to the text below:** the "2 errors" were an artifact of my temporary configuration, which also included `global.d.ts`; with the real file set the tests had no type errors. And `test.globals` is kept: many tests use `test` or `describe` without importing them, so dropping it would mean editing dozens of files for no gain; the globals are now typed by `vitest/globals` instead of Jest.
 
 - **Evidence:** `tsconfig.json` includes only `src/**/*.ts`, so `tsc` in the build never sees `test/`. Checking them with a temporary config finds 2 errors, both in `test/utils/OldLevelConverterTiles.test.ts` (lines 40 and 85: a `() => void` passed where a `DESCRIBE_DISPLAY` option is expected).
 - **Also:** `vite.config.ts` sets `test.globals: true`, but all 81 test files already `import { ... } from 'vitest'`, so globals are unnecessary. The global types come from `@types/jest`, which does not match the runner.
@@ -93,12 +97,16 @@ Effort: S = hours, M = a day or two, L = several days or a staged refactor.
 
 #### CR-06 — Leftovers of previous tooling (Low, S)
 
+**Status: fixed in 0.14.0:** `jest.config.js`, `tests.sh`, `@types/jest` and `@vitejs/plugin-react` (with its use in `vite.config.ts`) were removed, `README.md` now says Vitest and Vite, and the comments "clearInstance is for using in jest" say "in the tests".
+
 - `jest.config.js` (preset `ts-jest`, which is not installed) and `tests.sh` (`npx jest`) cannot work.
 - `@types/jest` (see CR-05) and `@vitejs/plugin-react` are installed, and `vite.config.ts` loads the React plugin, but the project does not use React.
 - `README.md` says the project uses "Jest and Parcel".
 - **Recommendation:** delete or update all of these.
 
 #### CR-07 — `package.json` metadata and dependency declarations (Low, S)
+
+**Status: fixed in 0.14.0:** `jsdom` is declared (it is now version 31; all the tests pass with it), `p5` is in `dependencies` (kept at the locked 1.10.0, with range `^1.10.0`), and `private`, `packageManager` (`pnpm@10.34.10`), `engines` (`node >=22`) and a `description` were added and the wrong `main` removed. The workflows no longer set the pnpm version.
 
 - `jsdom` is needed by the tests (`environment: 'jsdom'`) but is not declared. It is installed only because `vitest@3.0.7` lists it as an optional dependency in the lockfile. A Vitest upgrade could drop it. Declare it explicitly (or see CR-16 and avoid it for most tests).
 - `p5` is a `devDependency` although it is the runtime library. It works because Vite bundles it, but `dependencies` states the intent.
@@ -109,9 +117,11 @@ Effort: S = hours, M = a day or two, L = several days or a staged refactor.
 
 - `--noUnusedLocals --noUnusedParameters` finds **9 errors**, for example `#isGameModeTesting` in `hud/HudSystem.ts:38`, `#player` in `levels/tiles/TileOrange.ts:18`, three parameters in `levels/tiles/creators/TileCreator.ts:29` and `#buttonsMiniMapsCreator` in `menus/MenuMain.ts:25`. Each is dead code or a signal of a missing feature.
 - `--noUncheckedIndexedAccess` finds 67 errors. It is noisy for tile-grid code; treat it as optional and enable it only per area if wanted.
-- `target: "es6"` with `#private` fields and `lib: es2022` is inconsistent. It is harmless because esbuild does the real transpilation, but `target: "es2022"` says what the code really needs.
+- `target: "es6"` with `#private` fields and `lib: es2022` looks inconsistent, but **do not change the target without checking**: Vite reads it to decide `useDefineForClassFields` (off for targets older than ES2022, on from ES2022), and flipping it changes how class fields are initialised at runtime. If the target is ever raised, set `useDefineForClassFields: false` explicitly or test the game in the browser. It was left unchanged in 0.14.0.
 
 #### CR-09 — CI covers only the deploy (Medium, S)
+
+**Status: fixed in 0.14.0** (except Dependabot, which is still optional): `.github/workflows/ci.yml` runs lint, format check, type check, tests and build on every pull request and by hand, with `timeout-minutes`; the deploy workflow calls it as its first job and then builds and publishes. A push to a branch that has no pull request is not checked. The original finding follows.
 
 - The only workflow (`.github/workflows/deploy-pages.yml`) runs on pushes to `main`. A pull request or a push to another branch gets no feedback.
 - **Recommendation:** add a second workflow on `pull_request` that runs `pnpm install --frozen-lockfile`, `pnpm test`, `pnpm build`, and (once CR-03 and CR-05 are fixed) lint, `format:check` and the test type check. Add `timeout-minutes` to jobs, and Dependabot for `github-actions` and `npm`. Keep the deploy workflow limited to `main`. The test step in the deploy job could then be dropped or kept as a safety net.

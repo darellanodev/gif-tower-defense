@@ -15,6 +15,7 @@ Tower defense game built with **TypeScript + p5.js**.
 | Command                       | Description                   |
 | ----------------------------- | ----------------------------- |
 | `pnpm run dev`                | Start dev server (Vite HMR)   |
+| `pnpm run typecheck`          | `tsc --noEmit` on `src/` and `test/` |
 | `pnpm run build`              | Type-check + production build |
 | `pnpm run test`               | Run all tests once            |
 | `pnpm run test:watch`         | Run tests in watch mode       |
@@ -28,7 +29,7 @@ Tower defense game built with **TypeScript + p5.js**.
 
 ### Deploy
 
-- `.github/workflows/deploy-pages.yml` publishes the game to GitHub Pages on every push to `main` (lint → format check → tests → build → deploy; a failure stops the publication). Pages must be set to the *GitHub Actions* source in the repository settings.
+- `.github/workflows/ci.yml` runs lint, format check, type check, tests and build on every pull request (and by hand). `.github/workflows/deploy-pages.yml` publishes the game to GitHub Pages on every push to `main`: it calls `ci.yml` first, then builds and deploys, so a failing check stops the publication. The pnpm version comes from `packageManager` in `package.json`. Pages must be set to the *GitHub Actions* source in the repository settings.
 - `dist/` must stay self-contained and independent of the URL it is served from (`base: './'`). The images are loaded at runtime with paths relative to the page (`img/...`, never `../img/...` or `/img/...`) and `vite.config.ts` copies `img/` into `dist/img/` when building.
 
 ---
@@ -135,7 +136,7 @@ Enemies follow the legacy turning rule (`src/levels/path/PathDirection.ts`): str
 
 ## Testing (Vitest)
 
-- **Globals enabled**: `test`, `describe`, `expect` are global (no import needed)
+- **Globals enabled**: `test`, `describe`, `expect` are global (no import needed). Their types come from `vitest/globals` (`types` in `tsconfig.json`); the tests are type-checked by `pnpm run typecheck` and by the build
 - **Singletons**: Call `clearInstance()` before each test that uses a singleton
 - **Helpers**: Located in `test/helpers/` — factory functions for enemies, towers, tiles, etc.
 - **Flags**: `test/flags.ts` — `disableExplosion`, `disableImageLoading`, `instant_upgrading`
@@ -158,7 +159,7 @@ Enemies follow the legacy turning rule (`src/levels/path/PathDirection.ts`): str
 The plan to port the legacy game (processing.js, 2012) lives in [`ROADMAP.md`](./ROADMAP.md). Read it before starting a feature: it has the legacy reference values, the iteration order and open decisions.
 
 - One feature per iteration. Each iteration is delivered as `gif-tower-defense-v0.N.0.zip` and `package.json` `version` is `0.N.0` (minor +1 per iteration; `1.0.0` = parity with the legacy game). Current version: see `package.json`.
-- Before delivering: `pnpm run lint`, `pnpm run format:check`, `pnpm run test` and `pnpm run build` must pass. Do not include `node_modules/` or `dist/` in the zip.
+- Before delivering: `pnpm run lint`, `pnpm run format:check`, `pnpm run test` and `pnpm run build` (which includes `typecheck`) must pass. Do not include `node_modules/` or `dist/` in the zip.
 - Update `ROADMAP.md` (tick the iteration, adjust the plan) and this file when the architecture changes.
 - All the files use LF line endings (see Code Style), so the zip can be copied over the working tree without noise in `git diff`.
 

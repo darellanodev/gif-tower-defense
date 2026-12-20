@@ -43,7 +43,7 @@ export class MagicUFOCreator {
     return MagicUFOCreator.#instance
   }
 
-  // clearInstance is for using in jest
+  // clearInstance is for using in the tests
   static clearInstance() {
     MagicUFOCreator.#instance = null
   }

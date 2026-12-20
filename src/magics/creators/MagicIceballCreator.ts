@@ -54,7 +54,7 @@ export class MagicIceballCreator {
     return MagicIceballCreator.#instance
   }
 
-  // clearInstance is for using in jest
+  // clearInstance is for using in the tests
   static clearInstance() {
     MagicIceballCreator.#instance = null
   }

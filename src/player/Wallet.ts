@@ -35,7 +35,7 @@ export class Wallet {
     }
     return Wallet.#instance
   }
-  // clearInstance is for using in jest
+  // clearInstance is for using in the tests
   static clearInstance() {
     Wallet.#instance = null
   }

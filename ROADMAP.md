@@ -27,6 +27,7 @@ Status legend: `[x]` done · `[ ]` pending.
 - [x] **0.12.0** — Automatic deploy to GitHub Pages (GitHub Actions: tests + build + publish on every push to `main`).
 - [x] **0.12.2** — `Game.loadLevel` starts every level from scratch (money, lives, score, wave, enemy counters, tiles, missiles, explosions).
 - [x] **0.12.3** — Fix: the test that compares `AllLevels.ts` with what `sortlevels` writes ignores the line endings (it failed in GitHub Actions, where the checkout is LF).
+- [x] **0.14.0** — Safety net and cleanup: the tests are type-checked, `build` no longer emits JavaScript, Jest and React leftovers removed, `package.json` completed, and a CI workflow for pull requests that the deploy reuses.
 - [x] **0.13.1** — Fix: `lint` and `format:check` only look at the folders of the project (`src`, `test`, `.github` and the root config files); `graphify-out/` and `.opencode/` broke the CI of 0.13.0.
 - [x] **0.13.0** — Code quality tooling: LF line endings everywhere, working ESLint 10 and Prettier configuration, `lint` / `format` scripts, and both checks in the CI.
 
@@ -198,6 +199,13 @@ Each iteration in this phase follows the same recipe: new symbol in `constants/t
 - **After copying this version over the working tree:** run `pnpm install` (new ESLint packages) and, if `git status` shows line-ending changes, `git add --renormalize .`.
 - **Not done:** fixing the 49 warnings and removing the leftovers of Jest (`jest.config.js`, `tests.sh`, `@types/jest`) are still open (code review CR-06, CR-08, CR-13).
 
+#### [x] 0.14.0 — Safety net and cleanup
+- **Type check:** `tsconfig.json` includes `src/` and `test/`, has `noEmit: true` (before, `tsc` wrote JavaScript into `dist/` and Vite wiped it) and `moduleResolution: "bundler"`. `pnpm run typecheck` is `tsc --noEmit` and `build` runs it first, so a type error in a test now fails the build. `target` stays `es6` on purpose: raising it would change `useDefineForClassFields` in Vite and how class fields are initialised.
+- **Leftovers removed:** `jest.config.js`, `tests.sh`, `@types/jest`, `@vitejs/plugin-react` (and its use in `vite.config.ts`). `README.md` says Vitest and Vite. The test globals are typed with `vitest/globals`.
+- **`package.json`:** `private`, `packageManager` (`pnpm@10.34.10`), `engines` (`node >=22`), `description`, no wrong `main`; `jsdom` is declared (version 31, all tests pass) and `p5` is a runtime `dependency` (kept at 1.10.0).
+- **CI:** `.github/workflows/ci.yml` (lint, format, type check, tests, build) runs on every pull request and by hand; `deploy-pages.yml` calls it as its first job, then builds and deploys. `timeout-minutes` on every job; the pnpm version is read from `packageManager`.
+- **Not done:** Dependabot (optional), and the 49 ESLint warnings (next step).
+
 #### [ ] Scalable level menu and lazy level data (M)
 - **Why:** the survival menu pages at 15 mini-maps per page (`LevelsDataProvider`, 107 pages now) and all the levels are in the main bundle.
 - **Tasks:** move the level data to JSON loaded lazily (keep a small fixture set in tests); paginator jump (first/last/“go to page”), optional search by title/author.
@@ -263,7 +271,7 @@ Legacy editor (`juego_editor2_min.pde`): 16×10 grid, two tool panels (toggle wi
 ### Housekeeping (can piggy-back on any iteration)
 - `oldLevelsConverter.ts` converts every valid, reachable and not duplicated level (since 0.11.0; `Config.oldLevelsConverterLimit` still limits the number). A `--only ids` option would help to select levels by tile.
 - `Config.gameMode` is committed as `MODE.TESTING` (debug labels + testing money). Drive it from `import.meta.env.DEV` so production builds use `NORMAL`.
-- `README.md` still says Jest and Parcel; the project uses Vitest and Vite. `package.json` has an empty `description`.
+- ~~`README.md` still says Jest and Parcel; `package.json` has an empty `description`~~ — fixed in 0.14.0.
 - ~~`sortlevels` reformatted the whole file~~ — fixed in 0.11.0: its output has the format of `AllLevels.ts`.
 - `src/index.ts` has an "ugly hack" removing `defaultCanvas1` and a `contextmenu` workaround; worth revisiting once game states are refactored.
 

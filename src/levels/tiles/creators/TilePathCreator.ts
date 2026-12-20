@@ -26,7 +26,7 @@ export class TilePathCreator extends TileCreator {
     TilePathCreator.#instance = this
   }
 
-  // clearInstance is for using in jest
+  // clearInstance is for using in the tests
   static clearInstance() {
     TilePathCreator.#instance = null
   }

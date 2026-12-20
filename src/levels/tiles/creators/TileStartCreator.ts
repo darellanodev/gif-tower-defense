@@ -32,7 +32,7 @@ export class TileStartCreator extends TileCreator {
     TileStartCreator.#instance = this
   }
 
-  // clearInstance is for using in jest
+  // clearInstance is for using in the tests
   static clearInstance() {
     TileStartCreator.#instance = null
   }

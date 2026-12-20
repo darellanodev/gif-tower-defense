@@ -1,5 +1,4 @@
 import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
 import { cpSync } from 'node:fs'
 
 // The game loads its images at runtime (`img/...`), so they are not part of the
@@ -14,7 +13,7 @@ const copyImages = () => ({
 })
 
 export default defineConfig({
-  plugins: [react(), copyImages()],
+  plugins: [copyImages()],
   test: {
     globals: true,
     environment: 'jsdom',

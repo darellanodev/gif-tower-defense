@@ -29,7 +29,7 @@ export class TileJumperCreator extends TileCreator {
     TileJumperCreator.#instance = this
   }
 
-  // clearInstance is for using in jest
+  // clearInstance is for using in the tests
   static clearInstance() {
     TileJumperCreator.#instance = null
   }
