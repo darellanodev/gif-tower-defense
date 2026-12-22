@@ -27,6 +27,7 @@ Status legend: `[x]` done · `[ ]` pending.
 - [x] **0.12.0** — Automatic deploy to GitHub Pages (GitHub Actions: tests + build + publish on every push to `main`).
 - [x] **0.12.2** — `Game.loadLevel` starts every level from scratch (money, lives, score, wave, enemy counters, tiles, missiles, explosions).
 - [x] **0.12.3** — Fix: the test that compares `AllLevels.ts` with what `sortlevels` writes ignores the line endings (it failed in GitHub Actions, where the checkout is LF).
+- [x] **0.16.0** — The page of the game: title, description, favicons, web manifest and the dark background (`src/css/style.css`) now reach the published site.
 - [x] **0.15.0** — ESLint debt paid: 49 warnings fixed, `lint` fails on any warning (no `any`, `===`, `const`, no unused code).
 - [x] **0.14.0** — Safety net and cleanup: the tests are type-checked, `build` no longer emits JavaScript, Jest and React leftovers removed, `package.json` completed, and a CI workflow for pull requests that the deploy reuses.
 - [x] **0.13.1** — Fix: `lint` and `format:check` only look at the folders of the project (`src`, `test`, `.github` and the root config files); `graphify-out/` and `.opencode/` broke the CI of 0.13.0.
@@ -215,6 +216,14 @@ Each iteration in this phase follows the same recipe: new symbol in `constants/t
 - **`let` → `const` (4)**, including `_p5` in `index.ts`: it is only read inside an event handler that runs long after it is created.
 - **Check by hand once in the browser:** the right click on the canvas (it must not open the browser menu) and that the game starts; `index.ts` cannot be run by the tests.
 - **Not done:** the ~35 non-null assertions (`!`) and the other items of CR-13, and the `noUnused*` compiler flags (ESLint already covers them).
+
+#### [x] 0.16.0 — The page of the game
+- **Dark background:** `index.html` links `/src/css/style.css` (centred body on `#2b2b2b`), which Vite bundles into `dist/assets/`. Until now it linked an empty `css/style.css`, which Vite dropped, so the page was white. The empty `css/` folder is gone.
+- **`index.html`:** `<title>`, `<meta name="description">`, `theme-color`, the favicons (`.ico`, 32x32, 16x16), the Apple touch icon and the manifest.
+- **`public/`:** the favicons, the Apple and Android icons and `site.webmanifest` moved from the root of the repository to `public/`, so Vite copies them as they are to the root of `dist/` (before, they were never published). The manifest now has a name (`Gif Tower Defense`, short name `Gif TD`), dark theme and background colours, `start_url: "./"` and icon paths relative to the manifest, so it also works under `/<repository>/`.
+- **Checked:** `dist/` served under `/gif-tower-defense/`: the page, the icons, the manifest and its icons, the CSS, the JavaScript and the images answer 200.
+- **The extra canvas:** `index.ts` still removes a `defaultCanvas1` on load. Reading p5 1.10.0, a second default canvas can only come from a second p5 instance, and running `index.ts` in jsdom gives a single canvas (`defaultCanvas0`), so the hack may be dead code. It is documented in the source with the way to check it; it was not removed because it cannot be tested in a real browser here.
+- **Not done:** `img/` still goes to `dist/` through the `copy-images` plugin (the editor test reads those files from disk); moving it to `public/img` is possible but needs that test to change.
 
 #### [ ] Scalable level menu and lazy level data (M)
 - **Why:** the survival menu pages at 15 mini-maps per page (`LevelsDataProvider`, 107 pages now) and all the levels are in the main bundle.

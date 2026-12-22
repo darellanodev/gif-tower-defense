@@ -45,7 +45,7 @@ Reference numbers (version 0.12.0): about 11.5 k lines of TypeScript in `src/` w
 | CR-17 | Low | S | Test fixtures live in `src/` |
 | CR-18 | Medium | S | Node-only tooling and its data live next to browser code in `src/` |
 | CR-19 | Medium | M | 830 KB of level data in the main chunk; the chunk-size warning is silenced |
-| CR-20 | Low | S | HTML, manifest, icons and CSS are not wired for production |
+| CR-20 | Low | S | HTML, manifest, icons and CSS are not wired for production *(fixed in 0.16.0)* |
 | CR-21 | Low | S | Stale README, redundant scripts, mixed line endings |
 
 Effort: S = hours, M = a day or two, L = several days or a staged refactor.
@@ -241,6 +241,8 @@ Line coverage from `vitest run --coverage` (level data and test fixtures exclude
 - p5 is imported whole. There is no cheap fix, but it is worth knowing it is about two thirds of the JavaScript the browser downloads.
 
 #### CR-20 — HTML, manifest, icons and CSS are not wired for production (Low, S)
+
+**Status: fixed in 0.16.0** (see `ROADMAP.md`), except the extra canvas: reading p5 1.10.0 shows that a `defaultCanvas1` can only come from a second p5 instance, and `index.ts` creates only one (running it in jsdom gives a single `defaultCanvas0`), so the removal hack looks like dead code. It was kept and documented in the source, because it could not be tested in a real browser. The original finding follows.
 
 - `index.html` has no `<title>` and no `<link rel="icon">`. The icons and `site.webmanifest` sit in the repository root, so they are **not copied to `dist/`** even if linked. The manifest has empty `name` / `short_name` and absolute icon paths (`/android-chrome-192x192.png`) that would break under `/gif-tower-defense/`.
 - `css/style.css` (the file linked from `index.html`) is empty and Vite drops the link; the real stylesheet is `src/css/style.css` and nothing links or imports it (already noted in the 0.12.0 roadmap entry).

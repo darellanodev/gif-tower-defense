@@ -29,6 +29,7 @@ Tower defense game built with **TypeScript + p5.js**.
 ### Deploy
 
 - `.github/workflows/ci.yml` runs lint, format check, type check, tests and build on every pull request (and by hand). `.github/workflows/deploy-pages.yml` publishes the game to GitHub Pages on every push to `main`: it calls `ci.yml` first, then builds and deploys, so a failing check stops the publication. The pnpm version comes from `packageManager` in `package.json`. Pages must be set to the *GitHub Actions* source in the repository settings.
+- Files that must reach `dist/` as they are (favicons, icons, `site.webmanifest`) live in `public/`. `img/` is copied by the `copy-images` plugin because a test reads it from disk. The page style is `src/css/style.css`, linked from `index.html` (Vite bundles it)
 - `dist/` must stay self-contained and independent of the URL it is served from (`base: './'`). The images are loaded at runtime with paths relative to the page (`img/...`, never `../img/...` or `/img/...`) and `vite.config.ts` copies `img/` into `dist/img/` when building.
 
 ---

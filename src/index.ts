@@ -22,7 +22,12 @@ let levelsDataProvider: LevelsDataProvider
 let buttonsMiniMapsCreator: ButtonsMiniMapsCreator
 let newsDataProvider: NewsDataProvider
 
-// ugly hack: remove the extra canvas created
+// ugly hack: remove the extra canvas created.
+// p5 1.10.0 creates one canvas per instance (defaultCanvas0) and createCanvas
+// reuses it, so a defaultCanvas1 can only come from a second p5 instance. With
+// the current code index.ts creates a single instance (checked running it in
+// jsdom: only defaultCanvas0 exists), so this may be dead code. To check it:
+// remove it and look for a second canvas in `pnpm run dev` and in the build
 window.addEventListener('load', () => {
   const defaultCanvas1 = document.getElementById('defaultCanvas1')
   if (defaultCanvas1) {
