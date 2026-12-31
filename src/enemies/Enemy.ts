@@ -137,6 +137,9 @@ export class Enemy extends Obj {
     this.#enemyAnimator.restart()
     this.#shrinkAmount = 0
     this.#pathMovement.reInit()
+    // the enemy can be drawn before its next update (it would blink at the old place)
+    this.updatePosition()
+    this.#updateHealthBarPosition()
   }
 
   dropFromUFO() {

@@ -1,7 +1,11 @@
 import { describe, expect } from 'vitest'
 import { Enemy } from '../../src/enemies/Enemy'
 import { EnemyInstancesManager } from '../../src/enemies/EnemyInstancesManager'
-import { createBossEnemy, createNormalEnemy } from '../helpers/enemyCreator'
+import {
+  createBossEnemy,
+  createNormalEnemy,
+  updateEnemyInstancesTimes,
+} from '../helpers/enemyCreator'
 
 test('alive, when the instance is recently created, return true', () => {
   const enemyInstancesManager = new EnemyInstancesManager()
@@ -92,5 +96,19 @@ describe('resetCreationState', () => {
     expect(Enemy.waveEnemies).toBe(0)
     expect(Enemy.createEnemyTime).toBe(0)
     expect(Enemy.allowCreateEnemies).toBe(true)
+  })
+})
+
+describe('dropFromUFO', () => {
+  test('moves the enemy to the start position at once, before its next update', () => {
+    const enemyInstancesManager = new EnemyInstancesManager()
+    createNormalEnemy(enemyInstancesManager)
+    const enemy = enemyInstancesManager.getAll()[0]
+    updateEnemyInstancesTimes(enemyInstancesManager, 60)
+    expect(enemy.position).not.toStrictEqual({ x: 100, y: 200 })
+
+    enemy.dropFromUFO()
+
+    expect(enemy.position).toStrictEqual({ x: 100, y: 200 })
   })
 })
