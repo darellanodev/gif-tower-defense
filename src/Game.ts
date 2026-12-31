@@ -350,8 +350,9 @@ export class Game {
 
     this.#towerSystem!.draw()
     this.#enemySystem!.draw()
+    this.#magicSystem!.drawBalls()
     this.#hudSystem!.draw()
-    this.#magicSystem!.draw()
+    this.#magicSystem!.drawUFOs()
 
     this.#drawExplosions()
     this.#drawFlyIndicators()

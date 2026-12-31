@@ -18,19 +18,14 @@ export class MagicSystem {
     )
   }
 
-  draw() {
-    if (this.magicUFOInstancesManager === null) {
-      throw new Error('magicUFOInstancesManager is null')
-    }
-    if (this.magicIceballInstancesManager === null) {
-      throw new Error('magicIceballInstancesManager is null')
-    }
-    if (this.magicFireballInstancesManager === null) {
-      throw new Error('magicFireballInstancesManager is null')
-    }
-
+  // the fireballs and iceballs go along the path: they are drawn under the menu
+  drawBalls() {
     this.magicFireballInstancesManager.drawInstances()
     this.magicIceballInstancesManager.drawInstances()
+  }
+
+  // the UFOs fly over everything
+  drawUFOs() {
     this.magicUFOInstancesManager.drawInstances()
   }
 
