@@ -27,6 +27,7 @@ Status legend: `[x]` done · `[ ]` pending.
 - [x] **0.12.0** — Automatic deploy to GitHub Pages (GitHub Actions: tests + build + publish on every push to `main`).
 - [x] **0.12.2** — `Game.loadLevel` starts every level from scratch (money, lives, score, wave, enemy counters, tiles, missiles, explosions).
 - [x] **0.12.3** — Fix: the test that compares `AllLevels.ts` with what `sortlevels` writes ignores the line endings (it failed in GitHub Actions, where the checkout is LF).
+- [x] **0.16.5** — Fix: the particles of the explosions fly in every direction (none went down).
 - [x] **0.16.4** — Fix: the fireballs and iceballs are drawn under the menu bar (the UFO still flies over it).
 - [x] **0.16.3** — Fix: the range circle of the towers is drawn above the HUD buttons.
 - [x] **0.16.2** — Fix: an iceball on a frozen enemy adds its whole freeze time (before it did nothing).

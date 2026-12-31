@@ -32,9 +32,12 @@ export class Particle extends Obj {
     this.#color = color
     this.#initialColor = color
 
+    // the board is seen from above: the particles fly in any of the 360 degrees
+    const angle = (Random.integerBetween(0, 359) * Math.PI) / 180
+    const speed = Random.integerBetween(1, 3)
     this.#velocity = new Vector(
-      Random.integerBetween(-3, 3),
-      Random.integerBetween(-3, 0),
+      Math.cos(angle) * speed,
+      Math.sin(angle) * speed,
     )
   }
 
