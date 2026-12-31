@@ -2,6 +2,8 @@ import { ProgressBar } from '../hud/progressbar/ProgressBar'
 import { Position } from '../types/position'
 import { P5 } from '../utils/P5'
 import { getJumpGrowth } from './JumpGrowth'
+import { drawFrozenBalloon } from './FrozenBalloon'
+import { UPDATES_PER_SECOND } from '../constants/gameSpeed'
 import { Obj } from '../Obj'
 import { EnemyAnimator } from './EnemyEyesAnimator'
 import { PathMovement } from '../levels/path/PathMovement'
@@ -177,6 +179,15 @@ export class Enemy extends Obj {
     this.position = this.#pathMovement.position
   }
 
+  // seconds of game at speed x1 until it thaws, null if it is not frozen
+  get frozenSecondsLeft() {
+    if (!this.#isFrozen) {
+      return null
+    }
+    const updatesLeft = this.#frozenDuration - this.#frozenTime
+    return Math.max(1, Math.ceil(updatesLeft / UPDATES_PER_SECOND))
+  }
+
   #updateFreezedEnemy() {
     if (this.#frozenTime < this.#frozenDuration) {
       this.#frozenTime++
@@ -231,6 +242,11 @@ export class Enemy extends Obj {
     )
 
     this.#healthBar.draw()
+
+    const seconds = this.frozenSecondsLeft
+    if (seconds !== null) {
+      drawFrozenBalloon(this.position, seconds)
+    }
   }
 
   decrementSize() {

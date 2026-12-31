@@ -152,3 +152,36 @@ describe('freeze', () => {
     expect(enemy.position).not.toStrictEqual(thawed)
   })
 })
+
+describe('frozenSecondsLeft', () => {
+  const createEnemy = () => {
+    const enemyInstancesManager = new EnemyInstancesManager()
+    createNormalEnemy(enemyInstancesManager)
+    const enemy = enemyInstancesManager.getAll()[0]
+    const update = (times: number) =>
+      updateEnemyInstancesTimes(enemyInstancesManager, times)
+    return { enemy, update }
+  }
+
+  test('is null when the enemy is not frozen', () => {
+    const { enemy, update } = createEnemy()
+    expect(enemy.frozenSecondsLeft).toBeNull()
+
+    enemy.freeze()
+    update(MAGIC_ICEBALL_FREEZE_ENEMY_MAX_TIME + 1)
+
+    expect(enemy.frozenSecondsLeft).toBeNull()
+  })
+
+  test('counts down the seconds that are left, rounded up', () => {
+    const { enemy, update } = createEnemy()
+    enemy.freeze()
+    expect(enemy.frozenSecondsLeft).toBe(9)
+
+    update(60)
+    expect(enemy.frozenSecondsLeft).toBe(8)
+
+    enemy.freeze()
+    expect(enemy.frozenSecondsLeft).toBe(16)
+  })
+})

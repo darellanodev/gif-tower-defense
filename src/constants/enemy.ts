@@ -44,3 +44,5 @@ export const ENEMY_SIZE = 50
 export const TOTAL_ENEMIES = 5
 
 export const ENEMY_BOSS_INDEX_IMAGE = 5
+
+export const FROZEN_BALLOON = { WIDTH: 30, HEIGHT: 18, TAIL: 5 } as const
