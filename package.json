@@ -1,6 +1,6 @@
 {
   "name": "gif-tower-defense",
-  "version": "0.16.2",
+  "version": "0.16.3",
   "description": "Gif Tower Defense: a tower defense game made with p5.js and TypeScript (rewrite of the 2012 original)",
   "private": true,
   "type": "module",

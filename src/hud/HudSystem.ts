@@ -103,13 +103,14 @@ export class HudSystem {
     }
     this.#hudPanel.draw()
     this.#drawHudBackgroundImage()
-    this.#drawInfluenceArea()
     this.hudButtonsTowers.draw()
     this.#buttonPause.draw()
     this.hudButtonsMagics.draw()
     this.progressBarTimerWave.draw()
     this.progressBarTimerBoss.draw()
     this.#hudPlayerIndicators.draw()
+    // after the buttons, so they do not cover the range of the tower
+    this.#drawInfluenceArea()
     this.#hudScreenIndicators.draw()
   }
 
