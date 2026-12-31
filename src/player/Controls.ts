@@ -11,7 +11,16 @@ import { Images } from '../resources/Images'
 import { Path } from '../levels/path/Path'
 import { StateManager } from '../StateManager'
 import { Button } from '../hud/buttons/Button'
-import { KEY_1, KEY_2, KEY_3, KEY_P, KEY_S } from '../constants/keyboard'
+import {
+  KEY_1,
+  KEY_2,
+  KEY_3,
+  KEY_P,
+  KEY_S,
+  KEY_ESC,
+  KEY_N,
+  KEY_Y,
+} from '../constants/keyboard'
 import { TOWER_ID } from '../constants/tower'
 import { GameSpeed } from '../GameSpeed'
 
@@ -56,7 +65,40 @@ export class Controls {
     this.#gameSpeed = gameSpeed
   }
 
+  // the menu has no text style of its own: restore the default one of p5
+  #leaveLevel() {
+    P5.p5.fill('black')
+    P5.p5.noStroke()
+    P5.p5.textSize(12)
+    P5.p5.textAlign(P5.p5.LEFT, P5.p5.BASELINE)
+    this.#stateManager.setMenuMain()
+  }
+
+  #answerExitQuestion(keyCode: number) {
+    if (keyCode === KEY_Y) {
+      this.#leaveLevel()
+    } else if (keyCode === KEY_N || keyCode === KEY_ESC) {
+      this.#stateManager.cancelExit()
+    }
+  }
+
   keyPressed(keyCode: number) {
+    if (this.#stateManager.isConfirmingExit()) {
+      this.#answerExitQuestion(keyCode)
+      return
+    }
+    // there is nothing to lose after the game over: no question
+    if (this.#stateManager.isGameOver()) {
+      if (keyCode === KEY_ESC) {
+        this.#leaveLevel()
+      }
+      return
+    }
+    if (keyCode === KEY_ESC) {
+      this.#stateManager.askToExit()
+      return
+    }
+
     switch (keyCode) {
       case KEY_1:
         this.#hudButtonsTowers.selectTower(TOWER_ID.GREEN)

@@ -32,6 +32,9 @@ export class HudScreenIndicators {
     if (this.#stateManager.isPaused()) {
       this.drawPauseScreen()
     }
+    if (this.#stateManager.isConfirmingExit()) {
+      this.drawExitQuestion()
+    }
     if (this.#isGameModeTesting) {
       this.drawDebugElements()
     }
@@ -50,11 +53,20 @@ export class HudScreenIndicators {
   drawGameOverScreen() {
     this.#textProperties.setForBigCenteredTitle()
     P5.p5.text('Game over', P5.p5.width / 2, P5.p5.height / 2)
+    P5.p5.textSize(16)
+    P5.p5.text('Press Esc to leave', P5.p5.width / 2, P5.p5.height / 2 + 32)
   }
 
   drawPauseScreen() {
     this.#textProperties.setForBigCenteredTitle()
     P5.p5.text('Game paused', P5.p5.width / 2, P5.p5.height / 2)
+  }
+
+  drawExitQuestion() {
+    this.#textProperties.setForBigCenteredTitle()
+    P5.p5.text('Leave the level?', P5.p5.width / 2, P5.p5.height / 2)
+    P5.p5.textSize(16)
+    P5.p5.text('Y: yes    N: no', P5.p5.width / 2, P5.p5.height / 2 + 32)
   }
 
   drawDebugElements() {

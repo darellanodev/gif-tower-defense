@@ -84,6 +84,7 @@ const _p5 = new p5((p: p5) => {
   p.draw = function () {
     switch (stateManager.state) {
       case StateManager.STATE_PLAY_SURVIVAL_PAUSE:
+      case StateManager.STATE_PLAY_SURVIVAL_CONFIRM_EXIT:
         game.draw()
         break
       case StateManager.STATE_PLAY_SURVIVAL:
@@ -110,6 +111,8 @@ const _p5 = new p5((p: p5) => {
         game.keyPressed(p.keyCode)
         break
       case StateManager.STATE_PLAY_SURVIVAL_PAUSE:
+      case StateManager.STATE_PLAY_SURVIVAL_CONFIRM_EXIT:
+      case StateManager.STATE_PLAY_SURVIVAL_GAME_OVER:
         game.keyPressed(p.keyCode)
         break
       case StateManager.STATE_EDITOR:

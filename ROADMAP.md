@@ -27,6 +27,7 @@ Status legend: `[x]` done · `[ ]` pending.
 - [x] **0.12.0** — Automatic deploy to GitHub Pages (GitHub Actions: tests + build + publish on every push to `main`).
 - [x] **0.12.2** — `Game.loadLevel` starts every level from scratch (money, lives, score, wave, enemy counters, tiles, missiles, explosions).
 - [x] **0.12.3** — Fix: the test that compares `AllLevels.ts` with what `sortlevels` writes ignores the line endings (it failed in GitHub Actions, where the checkout is LF).
+- [x] **0.18.0** — Leave a level with the Esc key (it asks first; after the game over it leaves at once).
 - [x] **0.17.0** — A balloon over every frozen enemy shows the seconds that are left.
 - [x] **0.16.5** — Fix: the particles of the explosions fly in every direction (none went down).
 - [x] **0.16.4** — Fix: the fireballs and iceballs are drawn under the menu bar (the UFO still flies over it).
