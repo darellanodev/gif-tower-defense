@@ -1,3 +1,4 @@
+import { MAGIC_ICEBALL_FREEZE_ENEMY_MAX_TIME } from '../../src/constants/magics'
 import { describe, expect } from 'vitest'
 import { Enemy } from '../../src/enemies/Enemy'
 import { EnemyInstancesManager } from '../../src/enemies/EnemyInstancesManager'
@@ -110,5 +111,44 @@ describe('dropFromUFO', () => {
     enemy.dropFromUFO()
 
     expect(enemy.position).toStrictEqual({ x: 100, y: 200 })
+  })
+})
+
+describe('freeze', () => {
+  const createMovingEnemy = () => {
+    const enemyInstancesManager = new EnemyInstancesManager()
+    createNormalEnemy(enemyInstancesManager)
+    const enemy = enemyInstancesManager.getAll()[0]
+    const update = (times: number) =>
+      updateEnemyInstancesTimes(enemyInstancesManager, times)
+    return { enemy, update }
+  }
+
+  test('a second freeze adds its whole time to the time that is left', () => {
+    const { enemy, update } = createMovingEnemy()
+    const start = { ...enemy.position }
+
+    enemy.freeze()
+    update(100)
+    enemy.freeze()
+    update(MAGIC_ICEBALL_FREEZE_ENEMY_MAX_TIME * 2 - 100)
+    expect(enemy.position).toStrictEqual(start)
+
+    update(2)
+    expect(enemy.position).not.toStrictEqual(start)
+  })
+
+  test('after thawing, a new freeze lasts the normal time', () => {
+    const { enemy, update } = createMovingEnemy()
+    enemy.freeze()
+    enemy.freeze()
+    update(MAGIC_ICEBALL_FREEZE_ENEMY_MAX_TIME * 2 + 1)
+
+    enemy.freeze()
+    update(MAGIC_ICEBALL_FREEZE_ENEMY_MAX_TIME + 1)
+    const thawed = { ...enemy.position }
+    update(1)
+
+    expect(enemy.position).not.toStrictEqual(thawed)
   })
 })

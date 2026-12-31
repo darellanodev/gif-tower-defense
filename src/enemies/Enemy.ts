@@ -36,6 +36,7 @@ export class Enemy extends Obj {
   #hasWon: boolean = false
   #isFrozen: boolean = false
   #frozenTime: number = 0
+  #frozenDuration: number = 0
   #shrinkAmount: number = 0
   #width: number = 50
   #height: number = 50
@@ -125,8 +126,10 @@ export class Enemy extends Obj {
     return this.#healthBar.progress
   }
 
+  // every iceball adds its whole time to the time that is left
   freeze() {
     this.#isFrozen = true
+    this.#frozenDuration += MAGIC_ICEBALL_FREEZE_ENEMY_MAX_TIME
   }
 
   resetWinner() {
@@ -175,12 +178,13 @@ export class Enemy extends Obj {
   }
 
   #updateFreezedEnemy() {
-    if (this.#frozenTime < MAGIC_ICEBALL_FREEZE_ENEMY_MAX_TIME) {
+    if (this.#frozenTime < this.#frozenDuration) {
       this.#frozenTime++
       return
     }
     this.#isFrozen = false
     this.#frozenTime = 0
+    this.#frozenDuration = 0
   }
 
   update() {
