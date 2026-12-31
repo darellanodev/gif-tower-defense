@@ -115,6 +115,9 @@ const _p5 = new p5((p: p5) => {
       case StateManager.STATE_PLAY_SURVIVAL_GAME_OVER:
         game.keyPressed(p.keyCode)
         break
+      case StateManager.STATE_MENU_SURVIVAL:
+        menuSurvival.keyPressed(p.keyCode)
+        break
       case StateManager.STATE_EDITOR:
         editor.keyPressed(p.keyCode)
         break

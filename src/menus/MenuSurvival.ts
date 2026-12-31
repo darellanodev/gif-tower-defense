@@ -9,6 +9,7 @@ import { LevelsDataProvider } from '../levels/LevelsDataProvider'
 import { Images } from '../resources/Images'
 import { P5 } from '../utils/P5'
 import { MINIMAP_TEXT } from '../constants/button'
+import { KEY_ESC } from '../constants/keyboard'
 
 export class MenuSurvival {
   static #instance: MenuSurvival | null = null
@@ -153,6 +154,13 @@ export class MenuSurvival {
     this.#handleMiniMapButtons()
     this.#handlePaginatorButtons()
   }
+
+  keyPressed(keyCode: number) {
+    if (keyCode === KEY_ESC) {
+      this.#stateManager.setMenuMain()
+    }
+  }
+
   #isButtonPageNumber(label: string) {
     return !Number.isNaN(parseInt(label))
   }
