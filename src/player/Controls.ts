@@ -23,6 +23,7 @@ import {
 } from '../constants/keyboard'
 import { TOWER_ID } from '../constants/tower'
 import { GameSpeed } from '../GameSpeed'
+import { SpeedButton } from '../hud/buttons/SpeedButton'
 
 export class Controls {
   #stateManager: StateManager
@@ -181,6 +182,13 @@ export class Controls {
   mouseClicked() {
     if (this.#stateManager.isPaused()) {
       this.#handlePauseButton()
+      return
+    }
+
+    if (SpeedButton.contains(this.#getMousePosition())) {
+      if (P5.p5.mouseButton === P5.p5.LEFT) {
+        this.#gameSpeed.next()
+      }
       return
     }
 

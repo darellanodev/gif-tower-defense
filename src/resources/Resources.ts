@@ -112,6 +112,17 @@ export class Resources {
     ]
   }
 
+  static speedButtonImages() {
+    return [
+      P5.p5.loadImage('img/hud/btn_speed_on.png'),
+      null,
+      P5.p5.loadImage('img/hud/btn_speed_on_hover.png'),
+      null,
+      P5.p5.loadImage('img/hud/btn_speed_checked.png'),
+      P5.p5.loadImage('img/hud/btn_speed_checked_hover.png'),
+    ]
+  }
+
   static magicUFOButtonImages() {
     return [
       P5.p5.loadImage('img/hud/btn_magic_ufo_on.png'),

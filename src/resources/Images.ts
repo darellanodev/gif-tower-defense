@@ -11,6 +11,7 @@ export class Images {
   static towerRedButtonImages: Image[]
   static towerYellowButtonImages: Image[]
   static buttonPauseImages: (Image | null)[]
+  static buttonSpeedImages: (Image | null)[]
   static magicUFOButtonImages: Image[]
   static magicFireballButtonImages: Image[]
   static magicIceballButtonImages: Image[]
@@ -37,6 +38,7 @@ export class Images {
     Images.towerRedButtonImages = Resources.towerRedButtonImages()
     Images.towerYellowButtonImages = Resources.towerYellowButtonImages()
     Images.buttonPauseImages = Resources.pauseButtonImages()
+    Images.buttonSpeedImages = Resources.speedButtonImages()
     Images.magicUFOButtonImages = Resources.magicUFOButtonImages()
     Images.magicFireballButtonImages = Resources.magicFireballButtonImages()
     Images.magicIceballButtonImages = Resources.magicIceballButtonImages()
