@@ -44,6 +44,7 @@ const loadImagesForGame = () => {
   Images.towerRedButtonImages = images
   Images.towerYellowButtonImages = images
   Images.buttonPauseImages = images
+  Images.buttonSpeedImages = images
   Images.magicUFOButtonImages = images
   Images.magicFireballButtonImages = images
   Images.magicIceballButtonImages = images

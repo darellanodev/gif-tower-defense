@@ -21,6 +21,7 @@ test('the influence area is drawn above all the images of the HUD', () => {
     ) as p5,
   )
   Images.hudImages = []
+  Images.buttonSpeedImages = []
   Images.towerGreenButtonImages = []
   Images.towerRedButtonImages = []
   Images.towerYellowButtonImages = []

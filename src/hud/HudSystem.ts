@@ -11,6 +11,7 @@ import { Button } from './buttons/Button'
 import { Controls } from '../player/Controls'
 import { StateManager } from '../StateManager'
 import { GameSpeed } from '../GameSpeed'
+import { SpeedButton } from './buttons/SpeedButton'
 import { TileOrange } from '../levels/tiles/TileOrange'
 import { ProgressBarTimer } from './progressbar/ProgressBarTimer'
 import {
@@ -32,6 +33,7 @@ export class HudSystem {
   #hudScreenIndicators: HudScreenIndicators
   #player: Player
   #buttonPause: Button
+  #buttonSpeed: SpeedButton
   #controls: Controls | null
   #stateManager: StateManager
   #wallet: Wallet
@@ -46,6 +48,7 @@ export class HudSystem {
   ) {
     this.#player = player
     this.#buttonPause = buttonPause
+    this.#buttonSpeed = new SpeedButton(gameSpeed)
     this.#wallet = wallet
     this.#stateManager = stateManager
 
@@ -60,7 +63,6 @@ export class HudSystem {
     this.#hudScreenIndicators = new HudScreenIndicators(
       this.#stateManager,
       isGameModeTesting,
-      gameSpeed,
     )
 
     this.progressBarTimerBoss = new ProgressBarTimer(
@@ -105,6 +107,7 @@ export class HudSystem {
     this.#drawHudBackgroundImage()
     this.hudButtonsTowers.draw()
     this.#buttonPause.draw()
+    this.#buttonSpeed.draw()
     this.hudButtonsMagics.draw()
     this.progressBarTimerWave.draw()
     this.progressBarTimerBoss.draw()

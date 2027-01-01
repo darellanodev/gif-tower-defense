@@ -54,7 +54,7 @@ Status legend: `[x]` done · `[ ]` pending.
 | Game over screen + retry | **Missing** (the `Game over` text exists in `HudScreenIndicators`, but `index.ts` never draws in that state: frozen frame) | Level lifecycle |
 | Reset of per-level state (lives, wallet, wave, statics) | **Missing** (singletons survive `loadLevel`) | Level lifecycle |
 | Exit to menu from a running level | **Missing** | Level lifecycle |
-| Speed toggle (key `S`) | **Done** (0.4.0; keyboard only, HUD button needs `speed.png`) | HUD button |
+| Speed toggle (key `S`) | **Done** (keyboard and clickable HUD button; current multiplier shown) | — |
 | Ice path tile `s` | **Done** (0.3.0) | — |
 | Crystal tile `c` | **Done** (0.6.0; no particles or sound yet) | — |
 | Jumper tiles `5` `6` `7` | **Done** (0.7.0; no jump sound) | — |
