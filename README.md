@@ -27,6 +27,31 @@ This is an attempt to rewrite my old game Gif Tower Defense (2012) originally ma
 
 <https://darellanodev.github.io/tryitonline/giftowerdefense/index.html>
 
+## Controls
+
+### Mouse
+
+- Click a tower button in the HUD to select that tower type, then left-click an empty orange tile to build the selected tower there.
+- Left-click a tower you already built to upgrade it.
+- Right-click a tower to sell it.
+- Click a magic button in the HUD to use that magic (fireball, iceball or UFO).
+- Click the pause button to pause or resume the game. While the game is paused, only the pause button responds to clicks.
+
+### Keyboard
+
+| Key | Action |
+| --- | --- |
+| `1` | Select the green tower |
+| `2` | Select the red tower |
+| `3` | Select the yellow tower |
+| `P` | Pause or resume the game |
+| `S` | Cycle to the next game speed |
+| `Esc` | Ask to leave the level (after game over, leaves the level directly) |
+| `Y` | Confirm leaving the level and return to the main menu |
+| `N` | Cancel leaving the level and keep playing |
+
+`Y`, `N` and `Esc` answer the exit confirmation shown after pressing `Esc` during a level; pressing `Esc` there also cancels leaving.
+
 ## Installation
 
 Run the command `pnpm install`
