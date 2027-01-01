@@ -34,8 +34,15 @@ export class Paginator {
     this.#btnsPages = result
   }
 
+  get active(): number {
+    return this.#active
+  }
+
+  // the group of pages follows the active page, so the active page can always be seen
   set active(value: number) {
     this.#active = value
+    this.#currentPagesGroup = Math.ceil(value / MAX_LEVELS_DISPLAYED)
+    this.#createButtons()
   }
 
   #btnHasNumberLabel(btnPage: ButtonPage) {

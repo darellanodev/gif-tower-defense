@@ -9,7 +9,7 @@ import { LevelsDataProvider } from '../levels/LevelsDataProvider'
 import { Images } from '../resources/Images'
 import { P5 } from '../utils/P5'
 import { MINIMAP_TEXT } from '../constants/button'
-import { KEY_ESC } from '../constants/keyboard'
+import { KEY_ESC, KEY_LEFT, KEY_RIGHT } from '../constants/keyboard'
 
 export class MenuSurvival {
   static #instance: MenuSurvival | null = null
@@ -156,9 +156,24 @@ export class MenuSurvival {
   }
 
   keyPressed(keyCode: number) {
-    if (keyCode === KEY_ESC) {
-      this.#stateManager.setMenuMain()
+    switch (keyCode) {
+      case KEY_ESC:
+        this.#stateManager.setMenuMain()
+        break
+      case KEY_LEFT:
+        this.#changePage(this.#paginator.active - 1)
+        break
+      case KEY_RIGHT:
+        this.#changePage(this.#paginator.active + 1)
+        break
     }
+  }
+
+  #changePage(page: number) {
+    if (page < 1 || page > this.#levelsDataProvider.getTotalPages()) {
+      return
+    }
+    this.#getLevelsPage(page)
   }
 
   #isButtonPageNumber(label: string) {
